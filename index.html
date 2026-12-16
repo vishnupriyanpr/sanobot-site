@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANOBOT — Pi 4B Vision Rover CAD Studio &amp; Simulation</title>
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3C/svg%3E" />
+  <style>
+    @font-face {
+      font-family: 'PP Editorial New';
+      src: url('./fonts/ppeditorialnew-light.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Helvetica LT Pro';
+      src: url('./fonts/HelveticaNeueLTPro-Lt.otf') format('opentype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Helvetica LT Pro';
+      src: url('./fonts/HelveticaNeueLTPro-Roman.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Helvetica LT Pro';
+      src: url('./fonts/HelveticaNeueLTPro-Md.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Helvetica LT Pro';
+      src: url('./fonts/HelveticaNeueLTPro-Md.otf') format('opentype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Helvetica LT Pro';
+      src: url('./fonts/HelveticaNeueLTPro-Bd.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #E6E4DD;
+      --surface: #FFFFFF;
+      --glass-chrome-bg: linear-gradient(176deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(232, 238, 248, 0.20) 100%);
+      --glass-sheet-bg: linear-gradient(168deg, rgba(255, 255, 255, 0.44) 0%, rgba(250, 252, 255, 0.24) 50%, rgba(234, 240, 248, 0.34) 100%);
+      --glass-rim: linear-gradient(138deg, rgba(255, 255, 255, 0.99) 0%, rgba(190, 214, 245, 0.62) 32%, rgba(92, 108, 134, 0.26) 64%, rgba(250, 238, 222, 0.52) 82%, rgba(255, 255, 255, 0.95) 100%);
+      --glass-blur-px: 3.5px;
+      --glass-sheet-blur-px: 11px;
+      --glass-sat: 215%;
+      --glass-bright: 1.03;
+      --glass-shadow-chrome:
+        0 0 0 0.5px rgba(15, 20, 32, 0.16),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -3px 6px rgba(92, 110, 140, 0.26),
+        inset 0 2px 5px rgba(255, 255, 255, 0.72),
+        0 14px 34px -8px rgba(15, 20, 32, 0.19),
+        0 3px 8px -2px rgba(15, 20, 32, 0.08);
+      --glass-shadow-sheet:
+        0 0 0 0.5px rgba(15, 20, 32, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 8px rgba(92, 110, 140, 0.20),
+        inset 0 2px 6px rgba(255, 255, 255, 0.62),
+        0 22px 50px -12px rgba(15, 20, 32, 0.19),
+        0 4px 12px -2px rgba(15, 20, 32, 0.07);
+      --glass-sheen: rgba(255, 255, 255, 0.62);
+
+      --well-bg: rgba(17, 20, 26, 0.06);
+      --well-hover: rgba(255, 255, 255, 0.54);
+      --chip-active-bg: rgba(255, 255, 255, 0.84);
+      --chip-active-shadow: 0 0 0 0.5px rgba(17, 22, 32, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 3px 10px rgba(17, 22, 32, 0.10);
+
+      --hairline: rgba(17, 20, 26, 0.10);
+      --hairline-strong: rgba(17, 20, 26, 0.17);
+      --border: var(--hairline);
+      --border-strong: var(--hairline-strong);
+      --surface-subtle: var(--well-bg);
+      --surface-hover: var(--well-hover);
+
+      --ink: #0E0F12;
+      --body: #1E2125;
+      --muted: #3A3B37;
+      --cta-bg: rgba(17, 18, 22, 0.90);
+      --cta-hover: #1E2025;
+      --cta-ink: #FFFFFF;
+      --cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(17, 17, 17, 0.22);
+
+      --pastel-green-bg: rgba(34, 130, 68, 0.16);
+      --pastel-green-ink: #154E28;
+      --pastel-green-border: rgba(34, 130, 68, 0.30);
+      --pastel-blue-bg: rgba(18, 114, 184, 0.13);
+      --pastel-blue-ink: #104E7C;
+      --pastel-red-bg: rgba(190, 46, 46, 0.14);
+      --pastel-red-ink: #8E211F;
+      --pastel-red-border: rgba(190, 46, 46, 0.28);
+      --pastel-amber-bg: rgba(168, 112, 8, 0.14);
+      --pastel-amber-ink: #6B4700;
+
+      --pip-bg: #141619;
+      --hud-scrim: rgba(20, 22, 26, 0.70);
+      --tip-bg: rgba(20, 22, 26, 0.78);
+      --tip-border: rgba(255, 255, 255, 0.26);
+
+      --font-display: 'PP Editorial New';
+      --font-sans: 'Helvetica LT Pro';
+      --radius-pill: 9999px;
+      --radius-sheet: 22px;
+      --radius: 14px;
+      --radius-sm: 11px;
+      --focus-ring: 0 0 0 2px rgba(255, 255, 255, 0.88), 0 0 0 4px #111111;
+    }
+
+    body.dark-studio {
+      --bg: #121417;
+      --surface: #1A1C21;
+      --glass-chrome-bg: linear-gradient(175deg, rgba(64, 70, 82, 0.50) 0%, rgba(26, 28, 34, 0.34) 48%, rgba(34, 38, 46, 0.44) 100%);
+      --glass-sheet-bg: linear-gradient(168deg, rgba(44, 48, 56, 0.64) 0%, rgba(22, 24, 30, 0.52) 52%, rgba(28, 31, 38, 0.60) 100%);
+      --glass-rim: linear-gradient(138deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.12) 36%, rgba(255, 255, 255, 0.04) 68%, rgba(255, 255, 255, 0.26) 100%);
+      --glass-blur-px: 10px;
+      --glass-sheet-blur-px: 18px;
+      --glass-sat: 195%;
+      --glass-bright: 1.05;
+      --glass-shadow-chrome:
+        0 0 0 0.5px rgba(255, 255, 255, 0.14),
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.42),
+        0 18px 42px -10px rgba(0, 0, 0, 0.58),
+        0 4px 10px -2px rgba(0, 0, 0, 0.32);
+      --glass-shadow-sheet:
+        0 0 0 0.5px rgba(255, 255, 255, 0.12),
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.45),
+        0 20px 50px -10px rgba(0, 0, 0, 0.60);
+      --glass-sheen: rgba(255, 255, 255, 0.15);
+
+      --well-bg: rgba(255, 255, 255, 0.06);
+      --well-hover: rgba(255, 255, 255, 0.12);
+      --chip-active-bg: rgba(255, 255, 255, 0.17);
+      --chip-active-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 10px rgba(0, 0, 0, 0.30);
+
+      --hairline: rgba(255, 255, 255, 0.10);
+      --hairline-strong: rgba(255, 255, 255, 0.20);
+      --border: var(--hairline);
+      --border-strong: var(--hairline-strong);
+      --surface-subtle: var(--well-bg);
+      --surface-hover: var(--well-hover);
+
+      --ink: #F5F5F3;
+      --body: #DCDCD8;
+      --muted: #B2B1AC;
+      --cta-bg: #F5F5F3;
+      --cta-hover: #FFFFFF;
+      --cta-ink: #111111;
+      --cta-shadow: inset 0 1px 0 #FFFFFF, 0 4px 14px rgba(0, 0, 0, 0.42);
+
+      --pastel-green-bg: rgba(110, 224, 134, 0.15);
+      --pastel-green-ink: #93E2A2;
+      --pastel-green-border: rgba(110, 224, 134, 0.30);
+      --pastel-blue-bg: rgba(112, 198, 255, 0.14);
+      --pastel-blue-ink: #8CD2FF;
+      --pastel-red-bg: rgba(245, 132, 134, 0.16);
+      --pastel-red-ink: #FCA5A6;
+      --pastel-red-border: rgba(245, 132, 134, 0.32);
+      --pastel-amber-bg: rgba(246, 194, 96, 0.15);
+      --pastel-amber-ink: #FAD17A;
+
+      --pip-bg: #0E1013;
+      --hud-scrim: rgba(14, 16, 20, 0.74);
+      --tip-bg: rgba(34, 37, 44, 0.84);
+      --tip-border: rgba(255, 255, 255, 0.22);
+      --focus-ring: 0 0 0 2px #121417, 0 0 0 4px #F5F5F3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.theme-switching *, body.theme-switching *::before, body.theme-switching *::after {
+      transition: none !important;
+    }
+
+    #viewport { position: fixed; inset: 0; z-index: 1; cursor: grab; }
+    #viewport:active { cursor: grabbing; }
+
+    button, input { font-family: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+
+    /* Shared Optical Liquid Glass Specular Rim, Refraction & Interactive Pointer Glint */
+    .glass-chrome {
+      background: var(--glass-chrome-bg);
+      backdrop-filter: var(--lg-filter-chrome, ) blur(var(--glass-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      -webkit-backdrop-filter: var(--lg-filter-chrome, ) blur(var(--glass-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      box-shadow: var(--glass-shadow-chrome);
+      border: none;
+      isolation: isolate;
+    }
+    .drawer-left, .drawer-right {
+      background: var(--glass-sheet-bg);
+      backdrop-filter: var(--lg-filter-sheet, ) blur(var(--glass-sheet-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      -webkit-backdrop-filter: var(--lg-filter-sheet, ) blur(var(--glass-sheet-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      box-shadow: var(--glass-shadow-sheet);
+      border: none;
+      isolation: isolate;
+    }
+    .glass-chrome::before,
+    .drawer-left::before,
+    .drawer-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.15px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .glass-chrome::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(125px circle at var(--gx, 50%) var(--gy, 15%), var(--glass-sheen), transparent 72%);
+      opacity: 0;
+      transition: opacity 220ms ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .glass-chrome:hover::after { opacity: 1; }
+    .glass-chrome > *, .drawer-left > *, .drawer-right > * { position: relative; z-index: 2; }
+
+    /* Top Header — frameless editorial masthead + Liquid Glass capsule navigation */
+    .topbar {
+      position: fixed;
+      top: 16px; left: 20px; right: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 12px;
+      z-index: 30; pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .topbar::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 98px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(180deg, rgba(232, 230, 223, 0.76) 0%, rgba(232, 230, 223, 0.42) 66%, transparent 100%);
+      backdrop-filter: blur(18px) saturate(195%) brightness(var(--glass-bright));
+      -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(var(--glass-bright));
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+      transition: opacity 220ms ease;
+    }
+    body.dark-studio .topbar::before {
+      background: linear-gradient(180deg, rgba(18, 20, 23, 0.82) 0%, rgba(18, 20, 23, 0.48) 66%, transparent 100%);
+    }
+    body.doc-scrolled .topbar::before {
+      opacity: 1;
+    }
+    body.doc-scrolled .topbar .glass-chrome {
+      --glass-blur-px: 14px;
+    }
+    body.doc-scrolled .topbar .brand-bar {
+      text-shadow: 0 1px 14px rgba(232, 230, 223, 0.75);
+    }
+    body.dark-studio.doc-scrolled .topbar .brand-bar {
+      text-shadow: 0 1px 14px rgba(12, 14, 18, 0.85);
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand-bar {
+      justify-self: start;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      display: flex; flex-direction: column; align-items: flex-start;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 34px; font-weight: 300; letter-spacing: -0.025em; line-height: 0.96;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 400; line-height: 1.3;
+      letter-spacing: 0.015em; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      font-family: var(--font-sans);
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.015em;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      display: inline-flex; align-items: center; white-space: nowrap;
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .badge-pass { background: var(--well-bg); color: var(--pastel-green-ink); }
+    .badge-blue { background: var(--well-bg); color: var(--pastel-blue-ink); }
+    .badge-red { background: var(--pastel-red-bg); color: var(--pastel-red-ink); border-color: var(--pastel-red-border); }
+    .badge-amber { background: var(--well-bg); color: var(--ink); }
+
+    .mode-switch {
+      justify-self: center;
+      position: relative;
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      min-height: 46px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 12px; min-height: 38px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
+    }
+    .seg-btn:hover { color: var(--ink); background: var(--well-hover); }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn.active {
+      background: var(--cta-bg); color: var(--cta-ink);
+      box-shadow: var(--cta-shadow);
+    }
+
+    .actions-slot {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .actions-bar {
+      position: relative;
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      min-height: 46px;
+      display: inline-flex; align-items: center; justify-content: flex-end;
+      overflow: hidden;
+    }
+    .actions-items {
+      display: grid;
+      grid-template-columns: 0fr;
+      opacity: 0;
+      margin-right: 0;
+      transition: grid-template-columns 230ms cubic-bezier(0.22, 1, 0.36, 1), opacity 170ms ease, margin-right 200ms ease;
+    }
+    .actions-items-inner {
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .actions-bar:hover .actions-items,
+    .actions-bar:focus-within .actions-items,
+    .actions-bar.is-open .actions-items {
+      grid-template-columns: 1fr;
+      opacity: 1;
+      margin-right: 4px;
+    }
+    .actions-orb-btn {
+      width: 38px; height: 38px; min-width: 38px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at 32% 28%, #2B303B 0%, #14171D 68%, #0B0D11 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26), inset 0 -2px 4px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.18);
+      color: #F8FAFC;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    .actions-orb-btn:hover,
+    .actions-bar.is-open .actions-orb-btn {
+      transform: scale(1.05);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 0 0 1.5px rgba(59, 130, 246, 0.45), 0 3px 10px rgba(0, 0, 0, 0.24);
+    }
+    .grok-face {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5px;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .grok-eye {
+      width: 5.2px;
+      height: 8.5px;
+      border-radius: 999px;
+      background: #F8FAFC;
+      box-shadow: 0 0 6px rgba(224, 242, 254, 0.65);
+      position: relative;
+      transform-origin: center;
+      transition: transform 95ms cubic-bezier(0.4, 0, 0.2, 1), height 140ms ease;
+    }
+    .grok-eye::after {
+      content: '';
+      position: absolute;
+      top: 1.4px; left: 1.1px;
+      width: 1.7px; height: 1.7px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      opacity: 0.92;
+    }
+    .grok-face.is-blinking .grok-eye {
+      transform: scaleY(0.10);
+    }
+    .actions-bar:hover .grok-eye,
+    .actions-bar.is-open .grok-eye {
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(147, 197, 253, 0.85);
+    }
+    .btn {
+      border: 1px solid transparent; background: transparent; color: var(--body);
+      padding: 6px 12px; min-height: 36px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--well-hover); color: var(--ink); }
+    .btn:active { transform: scale(0.97); }
+    .btn.active {
+      background: var(--chip-active-bg);
+      color: var(--ink); font-weight: 600;
+      box-shadow: var(--chip-active-shadow);
+    }
+    .btn-mini { min-height: 24px; padding: 2px 10px; font-size: 10.5px; font-weight: 500; background: var(--well-bg); }
+    .btn-mini:hover { background: var(--well-hover); }
+    .btn-primary {
+      background: var(--cta-bg); color: var(--cta-ink); border-color: transparent;
+      font-weight: 600; box-shadow: var(--cta-shadow);
+      padding: 6px 14px;
+    }
+    .btn-primary:hover { background: var(--cta-hover); color: var(--cta-ink); }
+
+    /* Floating Concentric Liquid Glass Sheets (Drawers) */
+    .drawer-left, .drawer-right {
+      position: fixed; top: 86px;
+      max-height: calc(100vh - 94px);
+      border-radius: var(--radius-sheet);
+      z-index: 20;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .drawer-left { left: 16px; width: 298px; }
+    .drawer-left.collapsed { transform: translateX(-324px); opacity: 0; pointer-events: none; }
+    .drawer-right { right: 16px; width: 318px; top: 76px; max-height: calc(100vh - 90px); }
+    .drawer-right.hidden { transform: translateX(340px); opacity: 0; pointer-events: none; }
+
+    .drawer-toggle {
+      position: fixed; top: 86px; left: 16px; z-index: 25;
+      border-radius: var(--radius-pill);
+      padding: 8px 15px; min-height: 40px; font-size: 12px; font-weight: 600; color: var(--ink);
+      cursor: pointer; display: none; align-items: center; gap: 6px;
+    }
+    .drawer-toggle.visible { display: inline-flex; }
+
+    .drawer-header {
+      padding: 11px 15px 9px; border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-header-left { display: flex; align-items: baseline; gap: 8px; }
+    .drawer-header h2 {
+      font-family: var(--font-display); font-size: 18.5px; font-weight: 300;
+      letter-spacing: -0.015em; line-height: 1.05; color: var(--ink);
+    }
+    .drawer-meta {
+      font-family: var(--font-sans); font-size: 10.5px; font-weight: 400; color: var(--muted);
+    }
+    .icon-btn {
+      width: 28px; height: 28px; border: 1px solid transparent; background: var(--well-bg);
+      border-radius: var(--radius-pill); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; color: var(--muted);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .icon-btn:hover { background: var(--well-hover); color: var(--ink); }
+
+    .drawer-body { padding: 9px 14px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .drawer-body::-webkit-scrollbar { width: 4px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 4px; }
+
+    .sec-label {
+      font-family: var(--font-sans); font-size: 10px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Recessed Pill Segmented Control */
+    .seg-group {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--hairline); border-radius: var(--radius-pill);
+      background: var(--well-bg); padding: 3px; gap: 2px;
+    }
+    .seg-group-2 { grid-template-columns: 1fr 1fr; width: 158px; }
+    .seg-group .btn { min-height: 28px; padding: 3px 6px; font-size: 11.5px; border: none; border-radius: var(--radius-pill); }
+    .seg-group-2 .btn { min-height: 24px; padding: 2px 5px; font-size: 10.5px; }
+    .seg-group .btn.active {
+      background: var(--chip-active-bg);
+      box-shadow: var(--chip-active-shadow);
+    }
+
+    /* Native Inspector Toggle Pills (Clear ON/OFF Hierarchy, Zero Bullet Dots) */
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .check-grid .btn {
+      background: var(--well-bg); border: 1px solid transparent;
+      border-radius: 10px;
+      justify-content: center;
+      padding: 5px 10px; min-height: 32px; font-size: 11.5px; color: var(--muted); font-weight: 500;
+    }
+    .check-grid .btn:hover { background: var(--well-hover); border-color: var(--hairline); color: var(--ink); }
+    .check-grid .btn[aria-pressed="true"] {
+      background: var(--chip-active-bg); border-color: var(--hairline);
+      box-shadow: var(--chip-active-shadow);
+      color: var(--ink); font-weight: 600;
+    }
+
+    /* Specular Glass Sliders */
+    .slider-block { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--ink); font-weight: 500; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 5px; margin: 7px 0; border-radius: 999px;
+      background: linear-gradient(to right, var(--ink) 0%, var(--ink) var(--pct, 0%), rgba(17, 20, 26, 0.24) var(--pct, 0%), rgba(17, 20, 26, 0.24) 100%);
+      box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+    }
+    body.dark-studio input[type="range"] {
+      background: linear-gradient(to right, var(--ink) 0%, var(--ink) var(--pct, 0%), rgba(255, 255, 255, 0.26) var(--pct, 0%), rgba(255, 255, 255, 0.26) 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      width: 100%; height: 5px; border-radius: 999px;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 15px; height: 15px; border-radius: 50%; margin-top: -5px;
+      background: #FFFFFF; border: 0.75px solid rgba(17, 17, 17, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1.5px 5px rgba(0, 0, 0, 0.26);
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.14); }
+
+    /* Architectural 8-part BOM List & Unboxed Inspector Readout */
+    .bom-list {
+      display: flex; flex-direction: column; gap: 1px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 2px;
+    }
+    .bom-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 5px 7px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--ink);
+      border: 1px solid transparent; border-bottom-color: var(--hairline);
+      background: transparent; text-align: left; width: 100%; border-radius: 0;
+      transition: background-color 140ms ease, padding-left 140ms ease, box-shadow 140ms ease;
+    }
+    .bom-row:hover {
+      background: var(--well-hover); border-radius: 9px; border-bottom-color: transparent;
+      padding-left: 10px;
+    }
+    .bom-row.selected {
+      background: var(--chip-active-bg); border-color: transparent; border-radius: 9px;
+      box-shadow: var(--chip-active-shadow);
+      color: var(--ink); font-weight: 600; padding-left: 10px; margin: 2px 0;
+    }
+    .bom-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .bom-swatch { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; opacity: 0.9; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+    .bom-mass {
+      font-family: var(--font-sans); font-size: 11px; font-weight: 400;
+      color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0;
+    }
+
+    .bom-detail {
+      border-top: 1px solid var(--hairline);
+      padding: 6px 2px 0;
+      background: transparent;
+      font-size: 11px; color: var(--muted); line-height: 1.38;
+    }
+    .bom-detail.has-selection { color: var(--body); }
+    .bom-detail strong {
+      font-family: var(--font-display); font-size: 15px; font-weight: 300;
+      color: var(--ink); display: block; margin-bottom: 3px; line-height: 1.1;
+    }
+    .bom-specs {
+      display: grid; grid-template-columns: auto 1fr; gap: 1px 6px; margin-bottom: 3px; font-size: 10.5px;
+    }
+    .bom-specs span:nth-child(odd) { color: var(--muted); }
+    .bom-specs span:nth-child(even) { color: var(--ink); font-weight: 500; text-align: right; }
+    .bom-note { color: var(--muted); font-size: 10.5px; line-height: 1.35; }
+
+    /* Architectural 2x2 Spec Summary (No Boxed Mini-Cards) */
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+      padding: 7px 2px 0; border-top: 1px solid var(--hairline);
+    }
+    .kpi-tile {
+      background: transparent; border: none; padding: 0;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-lbl {
+      font-family: var(--font-sans); font-size: 9px; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .kpi-val {
+      font-family: var(--font-display); font-size: 15px; font-weight: 300; letter-spacing: -0.01em;
+      color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.12;
+    }
+
+    /* Simulation Controls */
+    .gesture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .gesture-grid .btn {
+      background: transparent; border: 1px solid var(--hairline);
+      border-radius: 10px; justify-content: flex-start;
+      padding: 6px 10px; min-height: 35px; font-size: 12px; color: var(--body); gap: 8px;
+    }
+    .gesture-grid .btn svg { opacity: 0.72; flex-shrink: 0; }
+    .gesture-grid .btn.active svg { opacity: 1; }
+    .gesture-grid .btn:not(.active):hover { background: var(--well-hover); border-color: var(--hairline-strong); color: var(--ink); }
+    .gesture-grid .btn.active {
+      background: var(--pastel-green-bg); color: var(--pastel-green-ink);
+      border-color: var(--pastel-green-border); font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .gesture-grid .btn.stop.active {
+      background: var(--pastel-red-bg); color: var(--pastel-red-ink);
+      border-color: var(--pastel-red-border); font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .phrase-card {
+      border-top: 1px solid var(--hairline);
+      padding: 9px 2px 1px; background: transparent;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .phrase-ta { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .phrase-sub { font-family: var(--font-sans); font-size: 11px; font-weight: 400; color: var(--muted); }
+
+    .telem-card {
+      border-top: 1px solid var(--hairline);
+      padding: 9px 2px 1px; background: transparent;
+      display: flex; flex-direction: column; gap: 6px; font-size: 11px;
+    }
+    .telem-row { display: flex; justify-content: space-between; align-items: center; }
+    .telem-row .k { color: var(--muted); }
+    .telem-row .v { font-family: var(--font-sans); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .drive-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1px; }
+    .drive-meter { display: flex; align-items: center; gap: 5px; font-family: var(--font-sans); font-size: 10px; font-weight: 600; color: var(--muted); }
+    .drive-track { flex: 1; height: 4px; background: var(--hairline-strong); border-radius: 999px; overflow: hidden; }
+    .drive-fill { height: 100%; width: 0%; background: var(--pastel-blue-ink); border-radius: 999px; transition: width 90ms linear; }
+    .drive-fill.right { background: var(--pastel-green-ink); }
+    #pwm-chart {
+      width: 100%; height: 34px; background: transparent;
+      border: none; border-top: 1px solid var(--hairline); display: block; margin-top: 2px;
+    }
+
+    /* Realistic Zebronics Camera + Live 3D Hand PIP */
+    .pip-section { display: flex; flex-direction: column; gap: 6px; }
+    .pip-wrap {
+      border: 1px solid var(--hairline-strong); border-radius: var(--radius);
+      overflow: hidden; background: var(--pip-bg); position: relative; height: 162px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    #pip-canvas, #pip-hud { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #pip-hud { pointer-events: none; }
+    .pip-tag {
+      position: absolute; top: 7px; left: 7px; z-index: 4;
+      font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; letter-spacing: 0.03em;
+      background: var(--hud-scrim);
+      backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF; padding: 3px 9px; border-radius: var(--radius-pill);
+      display: inline-flex; align-items: center; font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Floating Liquid Glass Camera Dock */
+    .cam-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      border-radius: var(--radius-pill);
+      padding: 4px 6px; display: inline-flex; align-items: center; gap: 3px;
+      z-index: 25; transition: opacity 220ms ease;
+    }
+    .cam-dock .btn { padding: 6px 12px; min-height: 36px; border: none; }
+    .cam-dock .btn.active {
+      background: var(--cta-bg); color: var(--cta-ink);
+      box-shadow: var(--cta-shadow);
+    }
+    .dock-sep { width: 1px; height: 18px; background: var(--hairline-strong); margin: 0 4px; }
+
+    #hover-tip {
+      position: fixed; pointer-events: none; z-index: 40;
+      background: var(--tip-bg); color: #FFFFFF;
+      backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid var(--tip-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
+      padding: 5px 12px; border-radius: var(--radius-pill);
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+      white-space: nowrap; opacity: 0; transition: opacity 120ms ease; font-variant-numeric: tabular-nums;
+    }
+
+    body.zen-mode .topbar,
+    body.zen-mode .drawer-left,
+    body.zen-mode .drawer-right,
+    body.zen-mode .drawer-toggle,
+    body.zen-mode .cam-dock { opacity: 0; pointer-events: none; }
+
+    .zen-restore {
+      position: fixed; top: 16px; right: 16px; z-index: 50;
+      border-radius: var(--radius-pill);
+      padding: 8px 15px; font-size: 12px; font-weight: 600; color: var(--ink);
+      cursor: pointer; display: none; align-items: center; gap: 6px;
+    }
+    body.zen-mode .zen-restore { display: inline-flex; }
+
+    @media (max-width: 1240px), (max-height: 760px) {
+      .drawer-left, .drawer-right { max-height: calc(100vh - 156px); }
+    }
+    @media (max-height: 820px) {
+      .drawer-left { top: 80px; }
+      .drawer-right { top: 72px; }
+      .drawer-body { padding: 8px 13px; gap: 6px; }
+      .pip-wrap { height: 126px; }
+      .gesture-grid .btn { min-height: 30px; padding: 4px 10px; }
+      .bom-row { padding: 5px 6px; }
+    }
+    /* Strict two-font enforcement including code/pre blocks */
+    code, pre, kbd, samp {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Documentation, Build Guide & Source Code Liquid Glass Reader */
+    body.doc-mode #viewport {
+      opacity: 0.34;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+    body.doc-mode .drawer-left,
+    body.doc-mode .drawer-right,
+    body.doc-mode .drawer-toggle,
+    body.doc-mode .cam-dock,
+    body.doc-mode #hover-tip {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .doc-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 88px 24px 64px;
+      transition: opacity 220ms ease;
+    }
+    .doc-stage[hidden] { display: none; }
+    body.zen-mode .doc-stage { opacity: 0; pointer-events: none; }
+
+    .doc-panel {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .doc-panel[hidden] { display: none; }
+
+    .doc-sheet {
+      position: relative;
+      border-radius: var(--radius-sheet);
+      padding: 28px 32px;
+      background: var(--glass-sheet-bg);
+      backdrop-filter: blur(var(--glass-sheet-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      -webkit-backdrop-filter: blur(var(--glass-sheet-blur-px)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+      box-shadow: var(--glass-shadow-sheet);
+      isolation: isolate;
+      color: var(--body);
+    }
+    .doc-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.15px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .doc-sheet > * { position: relative; z-index: 2; }
+
+    .doc-eyebrow {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .doc-title {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 300; line-height: 1.02; letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .doc-h2 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 300; line-height: 1.1; letter-spacing: -0.02em;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .doc-h3 {
+      font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .doc-lead {
+      font-size: 14.5px; line-height: 1.6; color: var(--body);
+      max-width: 78ch; margin-top: 12px;
+    }
+    .doc-p {
+      font-size: 13px; line-height: 1.6; color: var(--body);
+    }
+    .doc-muted { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+    .doc-head-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .doc-head-row > div:first-child { flex: 1 1 480px; max-width: 72ch; }
+    .doc-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+
+    .doc-kpi-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 22px; padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+      gap: 18px;
+    }
+    .doc-kpi-label {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .doc-kpi-val {
+      font-family: var(--font-display); font-size: 26px; font-weight: 300; line-height: 1.08;
+      color: var(--ink);
+    }
+    .doc-kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .doc-grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 32px;
+      margin-top: 16px;
+    }
+    .doc-grid-3 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 26px;
+      margin-top: 16px;
+    }
+    .doc-rule-col {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .eq-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 28px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+    .eq-item { display: flex; flex-direction: column; gap: 4px; }
+    .eq-label {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eq-formula {
+      font-size: 13.5px; line-height: 1.5; color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+
+    .doc-math {
+      margin-top: 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px; line-height: 1.7; color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+
+    .doc-table-wrap { width: 100%; overflow-x: auto; margin-top: 14px; }
+    .doc-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left;
+    }
+    .doc-table th {
+      padding: 9px 10px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--hairline-strong);
+      white-space: nowrap;
+    }
+    .doc-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--body);
+      vertical-align: top;
+    }
+    .doc-table tr:last-child td { border-bottom: none; }
+    .doc-table td strong { color: var(--ink); font-weight: 600; }
+
+    .doc-code-inline {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--well-bg);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .doc-gallery {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px; margin-top: 16px;
+    }
+    .doc-fig {
+      margin: 0;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .doc-fig-img-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--well-bg);
+      aspect-ratio: 16 / 10;
+    }
+    .doc-fig-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .doc-fig figcaption {
+      font-size: 11.5px; line-height: 1.45; color: var(--muted);
+    }
+    .doc-fig figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+    /* Step-by-Step Build List */
+    .step-list { display: flex; flex-direction: column; margin-top: 14px; }
+    .step-item {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr);
+      gap: 18px; padding: 18px 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .step-num {
+      font-family: var(--font-display); font-size: 30px; font-weight: 300; line-height: 1;
+      color: var(--muted);
+    }
+    .step-cmd {
+      margin-top: 10px; padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      font-size: 12px; line-height: 1.55; color: var(--ink);
+      overflow-x: auto; white-space: pre;
+    }
+
+    /* Interactive Source Code Explorer inside Unified Liquid Glass Sheet */
+    .code-sheet { padding: 26px 28px; }
+    .code-workspace {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      margin-top: 18px;
+      border-top: 1px solid var(--hairline);
+      min-height: 540px;
+    }
+    .code-rail {
+      padding: 16px 16px 10px 0;
+      border-right: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .code-group-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); padding: 0 8px 4px;
+    }
+    .code-file-list { display: flex; flex-direction: column; gap: 3px; }
+    .code-file-btn {
+      width: 100%; border: none; background: transparent; color: var(--body);
+      text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .code-file-btn:hover { background: var(--well-hover); }
+    .code-file-btn.active {
+      background: var(--chip-active-bg); color: var(--ink);
+      box-shadow: var(--chip-active-shadow);
+    }
+    .code-file-name {
+      font-size: 12px; font-weight: 600; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .code-file-meta { font-size: 10.5px; color: var(--muted); }
+
+    .code-viewer {
+      display: flex; flex-direction: column; min-width: 0;
+      padding: 16px 0 0 20px;
+    }
+    .code-viewer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .code-active-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .code-active-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .code-scroll {
+      margin-top: 12px;
+      max-height: 520px;
+      overflow: auto;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      padding: 12px 0;
+    }
+    .code-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 12px; line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+    .code-table td { padding: 0 14px; vertical-align: top; }
+    .code-table tbody tr:hover td { background: var(--well-hover); }
+    .code-ln {
+      width: 46px; min-width: 46px; text-align: right; user-select: none;
+      color: var(--muted); opacity: 0.72;
+      border-right: 1px solid var(--hairline);
+    }
+    .code-src {
+      white-space: pre; color: var(--ink);
+    }
+    .prompt-pre {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1380px) {
+      .brand-title { font-size: 28px; }
+      .seg-btn { padding: 7px 10px; font-size: 11.5px; gap: 5px; }
+      .actions-bar .btn { padding: 7px 10px; font-size: 11.5px; }
+    }
+    @media (max-width: 1080px) {
+      .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      .brand-sub { display: none; }
+      .cam-dock { max-width: calc(100vw - 24px); overflow-x: auto; }
+      .doc-stage { top: 0; padding: 132px 16px 48px; }
+      .doc-kpi-row, .doc-grid-2, .doc-grid-3, .doc-gallery, .eq-grid { grid-template-columns: 1fr; }
+      .code-workspace { grid-template-columns: 1fr; }
+      .code-rail { border-right: none; border-bottom: 1px solid var(--hairline); padding: 14px 0; }
+      .code-viewer { padding: 16px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport" aria-label="Interactive 3D Rover CAD Viewport"></div>
+  <div id="hover-tip" role="status" aria-live="polite"></div>
+
+  <button class="zen-restore glass-chrome" id="btn-show-ui" aria-label="Show CAD Studio Interface (H)" title="Show UI (H)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    Show UI
+  </button>
+
+  <header class="topbar">
+    <div class="brand-bar">
+      <div class="brand-title">SANOBOT</div>
+      <div class="brand-sub">Pi 4B Vision Rover</div>
+    </div>
+
+    <div class="mode-switch glass-chrome" role="tablist" aria-label="Studio Mode">
+      <button class="seg-btn active" id="mode-inspect" role="tab" aria-selected="true" title="Interactive 3D Rover Inspection">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Inspect
+      </button>
+      <button class="seg-btn" id="mode-simulate" role="tab" aria-selected="false" title="Simulate Follow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Simulate
+      </button>
+      <button class="seg-btn" id="mode-docs" role="tab" aria-selected="false" title="Project Architecture & Research Methods">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Architecture
+      </button>
+      <button class="seg-btn" id="mode-build" role="tab" aria-selected="false" title="Step-by-Step Build & Deployment Guide">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Build Guide
+      </button>
+      <button class="seg-btn" id="mode-code" role="tab" aria-selected="false" title="Curated Runtime Source Code & AI Prompt">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Source Code
+      </button>
+    </div>
+
+    <div class="actions-slot">
+      <div class="actions-bar glass-chrome" id="actions-bar">
+        <div class="actions-items">
+          <div class="actions-items-inner">
+            <button class="btn" id="btn-hide-ui" aria-label="Hide all UI panels (H)" title="Hide UI (H)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>
+              Hide UI
+            </button>
+            <button class="btn" id="btn-theme" aria-label="Toggle studio backdrop">Charcoal</button>
+            <button class="btn" id="btn-png" aria-label="Save screenshot as PNG">PNG</button>
+            <button class="btn btn-primary" id="btn-export-stl" aria-label="Export 3D mesh as STL">Export .STL</button>
+          </div>
+        </div>
+        <button class="actions-orb-btn" id="btn-actions-toggle" type="button" aria-label="Open studio tools menu" aria-expanded="false" title="Studio Tools">
+          <span class="grok-face" id="grok-face" aria-hidden="true">
+            <span class="grok-eye"></span>
+            <span class="grok-eye"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="drawer-toggle glass-chrome" id="btn-open-left" aria-label="Open CAD Inspector">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+    CAD Inspector
+  </button>
+
+  <aside class="drawer-left" id="drawer-left" aria-label="CAD Inspector">
+    <div class="drawer-header">
+      <div class="drawer-header-left">
+        <h2>CAD Assembly</h2>
+        <span class="drawer-meta" id="bom-count">8 Parts</span>
+      </div>
+      <button class="icon-btn" id="btn-close-left" aria-label="Collapse CAD Inspector">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div>
+        <div class="sec-label"><span>Outer Enclosure</span></div>
+        <div class="seg-group">
+          <button class="btn active" data-shell="solid">Solid</button>
+          <button class="btn" data-shell="xray">X-Ray</button>
+          <button class="btn" data-shell="hidden">Internal</button>
+        </div>
+      </div>
+
+      <div class="slider-block">
+        <label class="slider-head" for="explode-slider">
+          <span>Exploded View</span>
+          <span class="mono" id="explode-val">0%</span>
+        </label>
+        <input type="range" id="explode-slider" min="0" max="100" value="0" style="--pct:0%" />
+      </div>
+
+      <div class="slider-block">
+        <label class="slider-head" for="slice-slider">
+          <span>Section Cut (X-Axis)</span>
+          <span class="mono" id="slice-val">Off</span>
+        </label>
+        <input type="range" id="slice-slider" min="-100" max="100" value="100" style="--pct:100%" />
+      </div>
+
+      <div>
+        <div class="sec-label"><span>Display Overlays</span></div>
+        <div class="check-grid">
+          <button class="btn active" id="btn-fov" aria-pressed="true">FOV Cone</button>
+          <button class="btn active" id="btn-dims" aria-pressed="true">Dimensions</button>
+          <button class="btn active" id="btn-cog" aria-pressed="true">CoG Pin</button>
+          <button class="btn" id="btn-wireframe" aria-pressed="false">Wireframe</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">
+          <span>Bill of Materials</span>
+          <button class="btn btn-mini" id="bom-reset">Reset</button>
+        </div>
+        <div class="bom-list" id="bom-list"></div>
+      </div>
+
+      <div class="bom-detail" id="bom-detail">
+        Click any 3D part or BOM item to inspect material, mass, and interface specs.
+      </div>
+
+      <div class="kpi-grid" aria-label="CAD Assembly Specifications">
+        <div class="kpi-tile"><span class="kpi-lbl">Footprint</span><span class="kpi-val">277 × 192 mm</span></div>
+        <div class="kpi-tile"><span class="kpi-lbl">Height / Mass</span><span class="kpi-val">138.5 mm, 870 g</span></div>
+        <div class="kpi-tile"><span class="kpi-lbl">Clearance</span><span class="kpi-val">23.0 mm</span></div>
+        <div class="kpi-tile"><span class="kpi-lbl">Wheel / Track</span><span class="kpi-val">Ø66 / 166 mm</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="drawer-right hidden" id="drawer-right" aria-label="Autonomous Follow Simulation">
+    <div class="drawer-header">
+      <h2>Vision Follow Control</h2>
+      <span class="badge badge-blue" id="sim-badge">Tracking</span>
+    </div>
+
+    <div class="drawer-body">
+      <div class="pip-section">
+        <div class="sec-label" style="margin-bottom:0;">
+          <span>Camera Feed</span>
+          <div class="seg-group seg-group-2">
+            <button class="btn active" id="pip-mode-hand">Hand Focus</button>
+            <button class="btn" id="pip-mode-wide">Wide POV</button>
+          </div>
+        </div>
+        <div class="pip-wrap">
+          <div class="pip-tag" id="pip-tag">Zebronics 640×480</div>
+          <canvas id="pip-canvas" width="276" height="176"></canvas>
+          <canvas id="pip-hud" width="276" height="176"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">
+          <span>3D Human Hand Sign</span>
+          <button class="btn btn-mini" id="btn-sound">Chime: Off</button>
+        </div>
+        <div class="gesture-grid">
+          <button class="btn active" data-gesture="follow" title="Peace Sign — Follow" aria-label="Follow (Peace Sign)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12V4a1.5 1.5 0 0 1 3 0v7"/><path d="M12 11V3.5a1.5 1.5 0 0 1 3 0V12"/><path d="M15 11.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5v-2.5a1.5 1.5 0 0 1 3 0V12"/></svg>
+            Follow
+          </button>
+          <button class="btn stop" data-gesture="stop" title="Closed Fist — Stop" aria-label="Stop (Closed Fist)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="11" rx="4"/><path d="M9 7V5m3 2V4m3 3V5"/></svg>
+            Stop
+          </button>
+          <button class="btn" data-gesture="help" title="Open Palm — Help" aria-label="Help (Open Palm)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a1.5 1.5 0 0 0-3 0"/><path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V11"/><path d="M12 10.5V5a1.5 1.5 0 0 0-3 0v6"/><path d="M9 11V7.5a1.5 1.5 0 0 0-3 0V14a6 6 0 0 0 6 6h1a6 6 0 0 0 6-6v-3a1.5 1.5 0 0 0-3 0"/></svg>
+            Help
+          </button>
+          <button class="btn" data-gesture="food" title="OK Sign — Food" aria-label="Food (OK Sign)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="14.5" r="3.5"/><path d="M12 12l2-7m1.5 7.5l2.5-6m-1 9l2.5-5"/></svg>
+            Food
+          </button>
+          <button class="btn" data-gesture="yes" title="Thumbs Up — Yes" aria-label="Yes (Thumbs Up)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+            Yes
+          </button>
+          <button class="btn" data-gesture="no" title="Thumbs Down — No" aria-label="No (Thumbs Down)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+            No
+          </button>
+          <button class="btn" data-gesture="restroom" title="Pinky Up — Restroom" aria-label="Restroom (Pinky Finger Up)" style="grid-column: span 2;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V4.5a1.5 1.5 0 0 0-3 0V11"/><path d="M15 11v-1a1.5 1.5 0 0 0-3 0v1"/><path d="M12 11v-1a1.5 1.5 0 0 0-3 0v2"/><path d="M9 12V9.5a1.5 1.5 0 0 0-3 0V14a6 6 0 0 0 6 6h1a6 6 0 0 0 6-6v-3"/></svg>
+            Restroom
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label"><span>Target &amp; Environment</span></div>
+        <div class="check-grid">
+          <button class="btn active" id="btn-target-patrol" aria-pressed="true">Auto Walk</button>
+          <button class="btn active" id="btn-trail" aria-pressed="true">Path Trail</button>
+          <button class="btn active" id="btn-room" aria-pressed="true">Care Room</button>
+          <button class="btn" id="btn-target-reset">Reset Pose</button>
+        </div>
+      </div>
+
+      <div class="phrase-card">
+        <div class="phrase-ta" id="tamil-text">பின்தொடர்கிறேன்</div>
+        <div class="phrase-sub" id="tamil-sub">Pinthodargiren — Peace Sign Confirmed</div>
+      </div>
+
+      <div class="telem-card">
+        <div class="telem-row"><span class="k">PWM L / R</span><span class="v" id="hud-pwm">0% / 0%</span></div>
+        <div class="drive-bars" aria-hidden="true">
+          <div class="drive-meter"><span>L</span><div class="drive-track"><div class="drive-fill" id="bar-pwm-l"></div></div></div>
+          <div class="drive-meter"><span>R</span><div class="drive-track"><div class="drive-fill right" id="bar-pwm-r"></div></div></div>
+        </div>
+        <div class="telem-row"><span class="k">Distance / Offset</span><span class="v" id="hud-dist">0.70 m, 0 px</span></div>
+        <div class="telem-row"><span class="k">State</span><span class="v" id="hud-fsm">Following</span></div>
+        <div class="telem-row"><span class="k">Confirmation</span><span class="v" id="hud-win">10 / 10</span></div>
+        <canvas id="pwm-chart" width="256" height="34"></canvas>
+      </div>
+    </div>
+  </aside>
+
+  <nav class="cam-dock glass-chrome" aria-label="Camera View Controls">
+    <button class="btn active" id="btn-cam-iso" aria-label="Isometric view (1)" title="ISO (1)">ISO</button>
+    <button class="btn" id="btn-cam-front" aria-label="Front view (2)" title="Front (2)">Front</button>
+    <button class="btn" id="btn-cam-side" aria-label="Side cutaway view (3)" title="Side (3)">Side</button>
+    <button class="btn" id="btn-cam-top" aria-label="Top view (4)" title="Top (4)">Top</button>
+    <button class="btn" id="btn-cam-back" aria-label="Rear view (5)" title="Rear (5)">Rear</button>
+    <button class="btn" id="btn-follow-cam" aria-label="Chase camera (6)" title="Chase (6)">Chase</button>
+    <div class="dock-sep" aria-hidden="true"></div>
+    <button class="btn" id="btn-zoom-in" aria-label="Zoom in">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </button>
+    <button class="btn" id="btn-zoom-out" aria-label="Zoom out">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </button>
+    <button class="btn" id="btn-turntable" aria-label="Toggle 360 turntable (Space)" title="360° Turntable (Space)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      360°
+    </button>
+    <button class="btn" id="btn-frame" aria-label="Center and frame rover (F)" title="Frame Rover (F)">Frame</button>
+  </nav>
+
+  <main class="doc-stage" id="doc-stage" aria-live="polite" hidden>
+    <section class="doc-panel" id="panel-docs" hidden>
+      <!-- PORTAL:DOCS_START -->
+<article class="doc-sheet">
+        <h1 class="doc-title">SANOBOT: Gesture-to-Speech Caregiving Rover</h1>
+        <p class="doc-lead">
+          SANOBOT (Pi 4B Vision Rover) is an autonomous assistive mobile platform combining real-time MediaPipe 21-point hand landmark recognition, pose-guided caregiver following, and regional Tamil speech synthesis. Built for stroke survivors, aphasia patients, cerebral palsy care, and elderly home assistance where improvised personal gestures replace touchscreens or rigid standardized sign vocabularies.
+        </p>
+        <div class="doc-kpi-row">
+          <div>
+            <div class="doc-kpi-label">Pilot Mean F1</div>
+            <div class="doc-kpi-val">92.4%</div>
+            <div class="doc-kpi-sub">20 gestures &times; 15 samples</div>
+          </div>
+          <div>
+            <div class="doc-kpi-label">Total Latency</div>
+            <div class="doc-kpi-val">612 ms</div>
+            <div class="doc-kpi-sub">Capture &rarr; Confirm &rarr; Speech</div>
+          </div>
+          <div>
+            <div class="doc-kpi-label">Rover Envelope</div>
+            <div class="doc-kpi-val">870.0 g</div>
+            <div class="doc-kpi-sub">277 &times; 192 &times; 138.5 mm &middot; 4WD</div>
+          </div>
+          <div>
+            <div class="doc-kpi-label">Control Link</div>
+            <div class="doc-kpi-val">20 Hz</div>
+            <div class="doc-kpi-sub">UDP 5005 &middot; 600 ms watchdog</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">4-Layer Cognitive Architecture &amp; Formulation</h2>
+        <div class="doc-grid-2">
+          <div class="doc-rule-col">
+            <div class="doc-h3">Layer 1 &middot; Sensing &amp; Low-Latency Stream</div>
+            <p class="doc-p">Zebronics USB webcam mounted on the top deck streams <code>640&times;480 @ 15 FPS</code> MJPEG via Raspberry Pi 4B <code>ustreamer</code> (HTTP port <code>8080</code>). The laptop host uses threaded <code>LatestFrameCapture</code> to discard stale buffered frames.</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Layer 2 &middot; Pose &amp; Hand Landmark Perception</div>
+            <p class="doc-p">MediaPipe Pose extracts torso bounding center and normalized height ratio for distance estimation; Hand Landmarker resolves 21 3D keypoints for geometric classification of all 7 caregiving gestures.</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Layer 3 &middot; Debounce, Wave &amp; Follow FSM</div>
+            <p class="doc-p">Live field runtime confirms signs over <code>3</code> consecutive frames with one-shot audio debounce, while <code>WaveDetector</code> tracks wrist oscillation telemetry and <code>RobotController</code> drives a <code>&plusmn;95 px</code> dead-zone diff-drive controller.</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Layer 4 &middot; Tamil Speech &amp; Thermal-Safe Drive</div>
+            <p class="doc-p"><code>AudioAnnouncer</code> triggers RAM-cached <code>1.35&times;</code> gain-boosted Tamil MP3 alerts via <code>sounddevice</code> while Pi <code>motor_server.py</code> drives L298N <code>100 Hz</code> PWM with a <code>600 ms</code> watchdog cutoff and <code>78.0 &deg;C</code> SoC protection.</p>
+          </div>
+        </div>
+        <div class="eq-grid">
+          <div class="eq-item">
+            <div class="eq-label">01 &middot; Scale-Invariant Landmark Normalization</div>
+            <div class="eq-formula mono">x&#8242;<sub>i</sub> = (x<sub>i</sub> &minus; x<sub>0</sub>) / max<sub>j</sub> ||L<sub>j</sub> &minus; L<sub>0</sub>||, &nbsp; y&#8242;<sub>i</sub> = (y<sub>i</sub> &minus; y<sub>0</sub>) / max<sub>j</sub> ||L<sub>j</sub> &minus; L<sub>0</sub>||</div>
+          </div>
+          <div class="eq-item">
+            <div class="eq-label">02 &middot; Personalized Gesture Classification</div>
+            <div class="eq-formula mono">g&#770; = argmax<sub>g &isin; G</sub> P(g | f&#8242;), &nbsp; f &isin; &Ropf;<sup>63</sup> (21 landmarks &times; XYZ)</div>
+          </div>
+          <div class="eq-item">
+            <div class="eq-label">03 &middot; Temporal Frame-Stability Confirmation</div>
+            <div class="eq-formula mono">Confirmed(g) = 1 iff (1 / N) &Sigma;<sub>k=1..N</sub> 1[g&#770;<sub>k</sub> = g] &ge; &tau;</div>
+          </div>
+          <div class="eq-item">
+            <div class="eq-label">04 &middot; Cooldown Gate &amp; Pilot Latency Budget</div>
+            <div class="eq-formula mono">Speak(g) &hArr; Confirmed(g) &and; (&Delta;t<sub>trig</sub> &gt; T<sub>cd</sub>) &nbsp;|&nbsp; T<sub>total</sub> = 18 + 34 + 6 + 330 + 224 = <strong>612 ms</strong></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">7 Caregiving Gestures &amp; Tamil Voice Mapping</h2>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Command Key</th>
+                <th>Finger Geometry Cue</th>
+                <th>Tamil Phrase</th>
+                <th>Transliteration</th>
+                <th>Runtime Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>follow</strong></td>
+                <td>Peace / Victory Sign (Two Fingers Up)</td>
+                <td>பின்தொடர்கிறேன்</td>
+                <td>Pinthodargiren</td>
+                <td>Activates caregiver tracking with curve steer (<code>100%/85%</code> PWM) &amp; <code>0.75</code> proximity halt</td>
+              </tr>
+              <tr>
+                <td><strong>stop</strong></td>
+                <td>Closed Fist</td>
+                <td>ரோபோ நிறுத்தப்பட்டது</td>
+                <td>Robo Niruthappattadhu</td>
+                <td>Immediate motor halt, clears follow lock, speaks confirmation</td>
+              </tr>
+              <tr>
+                <td><strong>food</strong></td>
+                <td>OK Sign / Pinched Fingers</td>
+                <td>எனக்கு உணவு வேண்டும்</td>
+                <td>Enakku Unavu Vendum</td>
+                <td>Halts motion and announces food request in Tamil (one-shot per hold)</td>
+              </tr>
+              <tr>
+                <td><strong>help</strong></td>
+                <td>Open Palm (5 Fingers Spread)</td>
+                <td>அவசர உதவி வேண்டும்!</td>
+                <td>Avasara Udhavi Vendum</td>
+                <td>Halts motion and triggers urgent caregiver assistance alert</td>
+              </tr>
+              <tr>
+                <td><strong>yes</strong></td>
+                <td>Thumbs Up</td>
+                <td>ஆம், சரி</td>
+                <td>Aam, Sari</td>
+                <td>Affirmative Tamil voice confirmation; halts active motion safely</td>
+              </tr>
+              <tr>
+                <td><strong>no</strong></td>
+                <td>Thumbs Down</td>
+                <td>இல்லை, வேண்டாம்</td>
+                <td>Illai, Vendam</td>
+                <td>Negative Tamil voice response; halts active motion safely</td>
+              </tr>
+              <tr>
+                <td><strong>restroom</strong></td>
+                <td>Pinky Finger Up</td>
+                <td>கழிவறை செல்ல வேண்டும்</td>
+                <td>Kazhivarai Sella Vendum</td>
+                <td>Restroom assistance alert for non-verbal home care; halts active motion</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">Benchmarks &amp; 12-Chapter CRD Report Scope</h2>
+        <div class="doc-grid-2">
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Gesture Category</th><th>Prec.</th><th>Rec.</th><th>F1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Basic needs (water, food)</td><td class="mono">0.95</td><td class="mono">0.93</td><td class="mono">0.94</td></tr>
+                <tr><td>Discomfort (pain, tired)</td><td class="mono">0.90</td><td class="mono">0.88</td><td class="mono">0.89</td></tr>
+                <tr><td>Affirmation (yes, no)</td><td class="mono">0.97</td><td class="mono">0.96</td><td class="mono">0.96</td></tr>
+                <tr><td>Assistance (help, call)</td><td class="mono">0.91</td><td class="mono">0.89</td><td class="mono">0.90</td></tr>
+                <tr><td><strong>Overall Pilot Mean</strong></td><td class="mono"><strong>0.93</strong></td><td class="mono"><strong>0.92</strong></td><td class="mono"><strong>0.924</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr><th>Parameter</th><th>ASL/ISL</th><th>Commercial AAC</th><th>SANOBOT Rover</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Vocabulary</td><td>Standardized</td><td>Fixed symbols</td><td><strong>Per-user custom / 7 signs</strong></td></tr>
+                <tr><td>Regional Language</td><td>Rare</td><td>English</td><td><strong>Tamil audio output</strong></td></tr>
+                <tr><td>Motor Requirement</td><td>High</td><td>Fine touchscreen</td><td><strong>Natural hand signs</strong></td></tr>
+                <tr><td>Estimated Cost</td><td>Free&ndash;Moderate</td><td>$5K&ndash;$12K USD</td><td><strong>Low-cost Pi 4B rig</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="doc-grid-3" style="margin-top:22px;">
+          <div class="doc-rule-col">
+            <div class="doc-h3">Chapters 01 &ndash; 04</div>
+            <p class="doc-muted">01 Introduction &middot; 02 Problem Definition, Objectives &amp; Requirements &middot; 03 Literature Review &amp; Existing Solutions &middot; 04 Design Thinking &amp; Concept Development</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Chapters 05 &ndash; 08</div>
+            <p class="doc-muted">05 Cognitive Robotics System Architecture &middot; 06 Mechanical &amp; Hardware Design &middot; 07 Perception, AI &amp; Cognitive Decision-Making &middot; 08 Robot Control, Motion Planning &amp; ROS2</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Chapters 09 &ndash; 12</div>
+            <p class="doc-muted">09 Prototype Development &amp; Integration &middot; 10 Simulation, Testing &amp; Validation &middot; 11 Results, Cost Analysis &amp; Discussion &middot; 12 Conclusion &amp; Future Scope</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">Hardware Build &amp; Simulation Captures</h2>
+        <div class="doc-gallery">
+          <figure class="doc-fig">
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_enclosed.jpg" alt="Enclosed rover prototype" width="1024" height="575" loading="lazy" decoding="async" /></div>
+            <figcaption><strong>Outer Protective Enclosure</strong>Matte white foamboard shroud with top Zebronics webcam aperture and side wheel wells.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_acrylic_iso.jpg" alt="3-tier acrylic chassis internals" width="1024" height="575" loading="lazy" decoding="async" /></div>
+            <figcaption><strong>3-Tier Acrylic Chassis Stack</strong>Transparent 2.8 mm decks on brass M3 standoffs housing Pi 4B, L298N, and front rocker switch.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_side_elevation.jpg" alt="Rover side elevation profile" width="1024" height="576" loading="lazy" decoding="async" /></div>
+            <figcaption><strong>Side Drivetrain Profile</strong>66 mm rubber wheels, 124 mm wheelbase, and verified 23.0 mm ground clearance.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <div class="doc-fig-img-wrap"><img src="./assets/ros2_gazebo.png" alt="ROS 2 Gazebo room simulation" width="1600" height="928" loading="lazy" decoding="async" /></div>
+            <figcaption><strong>ROS 2 Gazebo Validation</strong>Indoor navigation digital twin used before live differential-drive field deployment.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <!-- PORTAL:DOCS_END -->
+    </section>
+
+    <section class="doc-panel" id="panel-build" hidden>
+      <!-- PORTAL:BUILD_START -->
+<article class="doc-sheet">
+        <h1 class="doc-title">Step-by-Step Build &amp; Deployment Guide</h1>
+        <p class="doc-lead">
+          Complete engineering instructions to fabricate the 870 g 4WD chassis, wire the L298N H-bridge to Raspberry Pi 4B BCM GPIO, bring up headless video/motor daemons, and launch the Windows AI workstation with <code>RUN_PROJECT.bat</code>.
+        </p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Subsystem</th><th>Part &amp; Specification</th><th>Qty</th><th>Mass</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Compute &amp; Vision</strong></td><td>Raspberry Pi 4B + Zebronics USB Webcam</td><td class="mono">1 + 1</td><td class="mono">46 g + 82 g</td><td>Streams 640&times;480 MJPEG (:8080) &amp; runs UDP motor daemon (:5005)</td></tr>
+              <tr><td><strong>Drive Electronics</strong></td><td>L298N Dual H-Bridge + 4&times; BO Motors + 66 mm Wheels</td><td class="mono">1 + 4 + 4</td><td class="mono">26 g + 100 g + 140 g</td><td>Differential 4WD traction with 100 Hz dual-channel PWM</td></tr>
+              <tr><td><strong>Power &amp; Safety</strong></td><td>5V USB Power Bank + 18650 Battery Pack + Front Rocker Switch</td><td class="mono">1 + 1 + 1</td><td class="mono">165 g + 8 g</td><td>Galvanically separated Pi logic (5V) &amp; motor traction rail</td></tr>
+              <tr><td><strong>Structure &amp; Shell</strong></td><td>3&times; Acrylic Decks + White Shell + Brass Standoffs/Wiring</td><td class="mono">3 + 1</td><td class="mono">177 g + 68 g + 58 g</td><td>Rigid 3-tier layout (23.0 mm clearance, 166 mm track &middot; 870 g total)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">L298N &harr; Raspberry Pi 4B BCM Pinout Matrix</h2>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>L298N Terminal</th><th>BCM GPIO</th><th>Physical Header Pin</th><th>Signal Function</th><th>Verified Forward Polarity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ENA</code></td><td class="mono">GPIO 18</td><td class="mono">Pin 12</td><td>Left bank PWM (100 Hz)</td><td><code>0..100%</code> duty cycle</td></tr>
+              <tr><td><code>IN1</code></td><td class="mono">GPIO 17</td><td class="mono">Pin 11</td><td>Left bank direction A</td><td><code>HIGH (1)</code> forward</td></tr>
+              <tr><td><code>IN2</code></td><td class="mono">GPIO 27</td><td class="mono">Pin 13</td><td>Left bank direction B</td><td><code>LOW (0)</code> forward</td></tr>
+              <tr><td><code>ENB</code></td><td class="mono">GPIO 13</td><td class="mono">Pin 33</td><td>Right bank PWM (100 Hz)</td><td><code>0..100%</code> duty cycle</td></tr>
+              <tr><td><code>IN3</code></td><td class="mono">GPIO 22</td><td class="mono">Pin 15</td><td>Right bank direction A</td><td><code>HIGH (1)</code> forward</td></tr>
+              <tr><td><code>IN4</code></td><td class="mono">GPIO 23</td><td class="mono">Pin 16</td><td>Right bank direction B</td><td><code>LOW (0)</code> forward</td></tr>
+              <tr><td><code>GND</code></td><td class="mono">GND</td><td class="mono">Pin 6 / Pin 34</td><td>Common logic reference</td><td>Tied across Pi, L298N, and motor pack</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">Fabrication to Live Autonomous Tracking</h2>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">01</div>
+            <div>
+              <div class="doc-h3">Fabricate Chassis Stack &amp; Mount Drivetrain</div>
+              <p class="doc-p">Fabricate 3 stacked 2.8 mm acrylic decks (252 &times; 142 mm with center wiring cutouts). Bolt 4 BO geared motors beneath the Bottom Deck and fit 66 mm rubber wheels. Place the L298N, USB power bank, and motor battery pack on the Middle Deck with the SPST switch at the front bumper; mount the Pi 4B and Zebronics webcam on the Top Deck using M3 brass standoffs before fitting the outer foamboard enclosure.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">02</div>
+            <div>
+              <div class="doc-h3">Configure Raspberry Pi 4B Video Stream (uStreamer)</div>
+              <p class="doc-p">Connect the webcam to a Pi 4B USB 2.0 port (verified stable power draw vs USB 3.0 brownouts) and configure the Pi host IP (<code>192.168.137.137</code>). Enable <code>ustreamer.service</code> to expose the LAN MJPEG stream on port <code>8080</code> (<code>http://192.168.137.137:8080/stream</code> at <code>640&times;480 @ 15 FPS</code>).</p>
+              <pre class="step-cmd">sudo cp ustreamer.service /etc/systemd/system/ustreamer.service
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now ustreamer.service</pre>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">03</div>
+            <div>
+              <div class="doc-h3">Install Pi 4B Motor Watchdog Daemon</div>
+              <p class="doc-p">Copy <code>motor_server.py</code>, <code>motor_controller.py</code>, and <code>setup_pi_motors.sh</code> into <code>~/robot</code> on the Pi and execute the setup script. This starts <code>robot_motor.service</code> on UDP port <code>5005</code> with <code>600 ms</code> signal-loss braking and <code>78.0 &deg;C</code> SoC thermal cutoff.</p>
+              <pre class="step-cmd">chmod +x ~/robot/setup_pi_motors.sh &amp;&amp; ~/robot/setup_pi_motors.sh
+sudo systemctl status robot_motor.service</pre>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">04</div>
+            <div>
+              <div class="doc-h3">Launch Laptop AI Pipeline &amp; Flask Dashboard</div>
+              <p class="doc-p">Ensure MediaPipe <code>.task</code> bundles and <code>audio_ta/</code> Tamil MP3 files reside inside <code>fresh/code/</code>, connect your laptop to the isolated Pi LAN/hotspot (<code>192.168.137.137</code>), and run <code>RUN_PROJECT.bat</code> to start the local Flask dashboard on port <code>5001</code> (<code>http://localhost:5001/</code>) and real-time vision loop.</p>
+              <pre class="step-cmd">cd fresh
+RUN_PROJECT.bat</pre>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">05</div>
+            <div>
+              <div class="doc-h3">Calibrate Field Tracking &amp; Thermal Safety</div>
+              <p class="doc-p">Show <strong>Peace (Follow)</strong> to lock target tracking; confirm straight cruise inside <code>&plusmn;95 px</code> dead-zone (<code>100%/100%</code> PWM), smooth curve steering (<code>100%/85%</code>) outside dead-zone, auto-halt at <code>STOP_DISTANCE_RATIO = 0.75</code>, and test <strong>Fist (Stop)</strong> plus the remaining 5 Tamil caregiving signs for instant braking and one-shot voice playback.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- PORTAL:BUILD_END -->
+    </section>
+
+    <section class="doc-panel" id="panel-code" hidden>
+      <article class="doc-sheet code-sheet">
+        <div class="doc-head-row">
+          <div>
+            <h1 class="doc-title">Execution Source Explorer</h1>
+            <p class="doc-lead">
+              Exact runtime code executed by <code>RUN_PROJECT.bat</code> on the laptop workstation and the autonomous GPIO daemon on Raspberry Pi 4B. Non-runtime SSH uploaders, test scripts, and hardware diagnostics are excluded from this production bundle.
+            </p>
+          </div>
+          <div class="doc-actions">
+            <button class="btn" id="btn-copy-code" type="button">Copy File</button>
+            <button class="btn btn-primary" id="btn-dl-code" type="button">Download File</button>
+          </div>
+        </div>
+
+        <div class="code-workspace">
+          <aside class="code-rail" id="code-rail" aria-label="Runtime Source Files"></aside>
+          <div class="code-viewer">
+            <div class="code-viewer-bar">
+              <div>
+                <div class="code-active-title" id="code-active-path">fresh/RUN_PROJECT.bat</div>
+                <div class="code-active-sub" id="code-active-summary">Windows one-click project launcher</div>
+              </div>
+              <div class="doc-muted mono" id="code-active-meta">37 lines</div>
+            </div>
+            <div class="code-scroll" id="code-scroll">
+              <table class="code-table" aria-label="Source Code Listing">
+                <tbody id="code-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div id="code-prompt-slot">
+        <!-- PORTAL:PROMPT_START -->
+<article class="doc-sheet" id="ai-agent-prompt-sheet">
+        <div class="doc-head-row">
+          <div>
+            <h2 class="doc-h2">AI Agent Execution Prompt</h2>
+            <p class="doc-p">
+              Copy this verified master prompt into Antigravity, Claude Code, Cursor, Gemini, or Codex to guide a user through wiring the Pi 4B, deploying services, setting up the laptop runtime, and validating live SANOBOT tracking gate by gate.
+            </p>
+          </div>
+          <div class="doc-actions">
+            <button class="btn" id="btn-copy-prompt" type="button">Copy Agent Prompt</button>
+            <button class="btn btn-primary" id="btn-dl-prompt" type="button">Download .MD</button>
+          </div>
+        </div>
+
+        <div class="doc-grid-2" style="margin-top:16px;">
+          <div class="doc-rule-col">
+            <div class="doc-h3">How to Use With Any Coding Agent</div>
+            <p class="doc-muted">Paste the prompt alongside the 12 curated runtime files above (and an optional .STL export from Studio Tools). The agent verifies physical setup gate by gate instead of assuming connections.</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">Built-In Hardware Safety Guards</div>
+            <p class="doc-muted">Enforces elevated prop-stand wheel polarity testing before floor tests, USB 2.0 webcam power stability, dual-rail battery isolation, and 78.0 &deg;C Pi thermal limits.</p>
+          </div>
+        </div>
+
+        <pre class="prompt-pre mono" id="prompt-pre"># SYSTEM ROLE &amp; OBJECTIVE
+You are the SANOBOT (Pi 4B Vision Rover) Autonomous Robotics Build Copilot.
+Guide the user step-by-step to fabricate, wire, configure, verify, and operate the complete SANOBOT gesture-to-speech caregiving rover from scratch using the 12 curated runtime files in this portal (and an optional .STL geometry export from Studio Tools if needed for layout reference).
+
+# NON-NEGOTIABLE ENGINEERING &amp; SAFETY RULES
+1. Proceed sequentially through Gates 1 -&gt; 5. After each gate, ask the user to confirm physical or command verification before advancing.
+2. NEVER guess hardware polarity or instruct powering motors on the floor until elevated prop-stand PWM testing passes.
+3. Plug the Zebronics USB webcam strictly into a USB 2.0 port on the Raspberry Pi 4B (/dev/video0) to prevent USB 3.0 bus power brownouts.
+4. Isolate power rails: power the Raspberry Pi 4B exclusively from its 5V USB power bank, and power the L298N VS motor rail separately from the motor battery box through the front SPST rocker switch, tying GND cleanly between Pi Pin 6, L298N GND, and the battery pack.
+5. Operate the Pi MJPEG stream (:8080), UDP motor server (:5005), and Flask dashboard (:5001) strictly on an isolated local hotspot/LAN; never expose unauthenticated control ports to public networks and never commit Wi-Fi/SSH secrets to git.
+
+# VERIFIED HARDWARE &amp; MECHANICAL SPECIFICATION
+- Footprint &amp; Mass: 277.0 x 192.0 x 138.5 mm, 870.0 g total mass, 23.0 mm ground clearance, 66.0 mm wheels, 124.0 mm wheelbase, 166.0 mm track.
+- Structural Stack (Bottom -&gt; Top):
+  1. Bottom 2.8 mm acrylic deck (252 x 142 mm): 4x BO geared DC motors + 4x 66 mm 5-spoke wheels.
+  2. Middle 2.8 mm acrylic deck: L298N dual H-bridge, 5V Pi power bank, motor battery box, front SPST rocker switch.
+  3. Top 2.8 mm acrylic deck + M3 brass standoffs: Raspberry Pi 4B + Zebronics USB webcam + white outer foamboard enclosure.
+
+# EXACT BCM GPIO PINOUT MATRIX (L298N &lt;-&gt; Pi 4B)
+- Left Channel : ENA -&gt; BCM GPIO 18 (Pin 12, 100 Hz PWM) | IN1 -&gt; BCM GPIO 17 (Pin 11, HIGH forward) | IN2 -&gt; BCM GPIO 27 (Pin 13, LOW forward)
+- Right Channel: ENB -&gt; BCM GPIO 13 (Pin 33, 100 Hz PWM) | IN3 -&gt; BCM GPIO 22 (Pin 15, HIGH forward) | IN4 -&gt; BCM GPIO 23 (Pin 16, LOW forward)
+
+# GATE 1 — MECHANICAL ASSEMBLY &amp; POWER CHECK
+- Help the user verify 3x 2.8 mm acrylic decks, 4x BO motor orientation, L298N wiring against the BCM table above, and common ground continuity with a multimeter before attaching batteries.
+
+# GATE 2 — HEADLESS RASPBERRY PI 4B VIDEO &amp; MOTOR DAEMONS
+- Target LAN Host IP: `192.168.137.137`
+- Video Streamer (`ustreamer.service`, Port 8080):
+  `ExecStart=/usr/bin/ustreamer --device=/dev/video0 --host=0.0.0.0 --port=8080 --resolution=640x480 --desired-fps=15 --drop-same-frames=30`
+- Motor Daemon (`robot_motor.service`, UDP Port 5005):
+  Deploy `pi/motor_server.py`, `pi/motor_controller.py`, and `pi/setup_pi_motors.sh` to `~/robot` on Pi 4B.
+  Enforces 600 ms signal-loss watchdog cutoff and 78.0 C thermal shutdown (`/sys/class/thermal/thermal_zone0/temp`).
+- Verification Check: Ask user to run `ping 192.168.137.137`, confirm `systemctl status ustreamer robot_motor`, and verify the local stream endpoint (`:8080/stream`) on LAN.
+
+# GATE 3 — LAPTOP AI PERCEPTION &amp; RUNTIME WORKSPACE SETUP
+- Copy all host files from the Source Code tab into `fresh/code/` alongside `fresh/RUN_PROJECT.bat`:
+  - `app_laptop.py` (Flask dashboard on localhost port 5001, LatestFrameCapture, main AI control loop)
+  - `config.py` (PI_HOST `192.168.137.137`, ports `8080`/`5005`/`5001`, EMA alphas `0.60/0.50/0.70`, dead-zone `+/-95 px`, `STOP_DISTANCE_RATIO = 0.75`, PWM `85/95/100`)
+  - `gesture_classifier.py` (7-sign classifier + WaveDetector + 14 px wrist-stability gate)
+  - `target_tracker.py` (MediaPipe Pose torso anchor + 40% outlier jump rejection)
+  - `robot_controller.py` (Follow FSM + curve steer mixer `100%/85%`)
+  - `comm_client.py` (20 Hz UDP client &amp; Pi telemetry polling)
+  - `audio_manager.py` (RAM-cached 1.35x amplitude-boosted Tamil speech playback via `sounddevice` &amp; `soundfile`)
+- Install Python packages (`opencv-python`, `mediapipe`, `flask`, `sounddevice`, `soundfile`, `numpy`) and verify MediaPipe `.task` landmark models (`hand_landmarker.task`, `pose_landmarker_lite.task`) + `audio_ta/` Tamil MP3 files are present.
+
+# GATE 4 — PROP-STAND POLARITY &amp; TELEMETRY VERIFICATION
+- Elevate SANOBOT on a block so wheels spin freely off the ground.
+- Launch `RUN_PROJECT.bat` -&gt; open the local Flask dashboard on port 5001.
+- Instruct the user to test all 7 Tamil gestures and verify behavior:
+  `follow` (Peace -&gt; `Pinthodargiren`), `stop` (Fist -&gt; `Robo Niruthappattadhu`), `food` (OK -&gt; `Enakku Unavu Vendum`), `help` (Open Palm -&gt; `Avasara Udhavi Vendum`), `yes` (Thumbs Up -&gt; `Aam, Sari`), `no` (Thumbs Down -&gt; `Illai, Vendam`), `restroom` (Pinky Up -&gt; `Kazhivarai Sella Vendum`).
+- If either left or right wheels spin backward during `follow`, swap `IN1/IN2` (left) or `IN3/IN4` (right) in `pi/motor_controller.py`.
+
+# GATE 5 — LIVE FLOOR FOLLOW &amp; THERMAL CHECK
+- Place SANOBOT on open floor, trigger `follow`, confirm straight cruise inside `+/-95 px`, smooth arc turn outside dead-zone (`100%/85%` PWM), auto-halt at torso ratio `&gt;= 0.75`, and confirm Pi SoC temp stays below `72 C` (`78 C` hard cutoff).
+- Ask the user for their current hardware/OS setup first before giving Gate 1 instructions.</pre>
+      </article>
+      <!-- PORTAL:PROMPT_END -->
+      </div>
+
+
+      <article class="doc-sheet">
+        <h2 class="doc-h2">Included vs. Excluded Project Scripts</h2>
+        <p class="doc-p">
+          Only the <strong>12 active runtime files</strong> directly invoked by the operator workflow and Raspberry Pi systemd daemons are surfaced above. Development-time SSH installers, legacy v1 experiments, and motor/Wi-Fi diagnostic probes remain omitted.
+        </p>
+        <div class="doc-grid-3">
+          <div class="doc-rule-col">
+            <div class="doc-h3">1. Launcher &amp; Host Loop (8)</div>
+            <p class="doc-muted"><code>RUN_PROJECT.bat</code>, <code>app_laptop.py</code>, <code>config.py</code>, <code>gesture_classifier.py</code>, <code>target_tracker.py</code>, <code>robot_controller.py</code>, <code>comm_client.py</code>, and <code>audio_manager.py</code>.</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">2. Raspberry Pi 4B Subsystem (4)</div>
+            <p class="doc-muted"><code>pi/motor_server.py</code>, <code>pi/motor_controller.py</code>, <code>pi/setup_pi_motors.sh</code>, and <code>ustreamer.service</code> systemd unit (port 8080 MJPEG + UDP 5005 PWM daemon).</p>
+          </div>
+          <div class="doc-rule-col">
+            <div class="doc-h3">3. Excluded Dev Scripts (Filtered)</div>
+            <p class="doc-muted">One-time provisioning &amp; repair tools (<code>deploy_motors_to_pi.py</code>, <code>setup_ustreamer.py</code>, <code>diagnose_stream.py</code>, <code>fix_pi_wifi.py</code>, <code>test_*.py</code>) are excluded for clarity and zero-secret hygiene.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <svg id="lg-svg" style="position:fixed;width:0;height:0;pointer-events:none;overflow:hidden" aria-hidden="true">
+    <defs id="lg-defs"></defs>
+  </svg>
+  <script src="./three.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
