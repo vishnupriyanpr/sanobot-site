@@ -17,7 +17,11 @@
       scene.background = new THREE.Color(0xE8E6DF);
       scene.fog = new THREE.Fog(0xE8E6DF, 30, 82);
 
-      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 140);
+      function computeResponsiveFov() {
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        return aspect < 1.0 ? Math.min(62, 40 / Math.pow(aspect, 0.45)) : 40;
+      }
+      const camera = new THREE.PerspectiveCamera(computeResponsiveFov(), window.innerWidth / Math.max(1, window.innerHeight), 0.05, 140);
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1640,6 +1644,14 @@
           actionsBar.classList.toggle('is-open', next);
           actionsToggleBtn.setAttribute('aria-expanded', String(next));
         };
+        actionsBar.querySelectorAll('.actions-items .btn').forEach((itemBtn) => {
+          itemBtn.addEventListener('click', () => {
+            if (window.innerWidth <= 767) {
+              actionsBar.classList.remove('is-open');
+              actionsToggleBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        });
         document.addEventListener('click', (e) => {
           if (!actionsBar.contains(e.target)) {
             actionsBar.classList.remove('is-open');
@@ -1656,6 +1668,10 @@
         code: modeCodeBtn
       };
 
+      function isMobilePortrait() {
+        return window.innerWidth <= 767 && window.innerHeight > window.innerWidth;
+      }
+
       function setActiveView(view) {
         activeView = view;
         const isDoc = (view === 'docs' || view === 'build' || view === 'code');
@@ -1666,9 +1682,13 @@
           const active = (k === view);
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-selected', String(active));
+          if (active && window.innerWidth <= 1080 && btn.scrollIntoView) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
         });
 
         document.body.classList.toggle('doc-mode', isDoc);
+        document.body.classList.toggle('sim-mode', simMode);
         document.body.classList.toggle('doc-scrolled', isDoc && docStage.scrollTop > 10);
         docStage.hidden = !isDoc;
         panelDocs.hidden = (view !== 'docs');
@@ -1704,7 +1724,7 @@
           human.rotation.y = Math.PI / 2;
           trailCount = 0; trailGeo.setDrawRange(0, 0);
           lastTrailPos.copy(rover.position);
-          setCamPreset(0.95, 1.05, 16.5, new THREE.Vector3(0.0, 1.65, 5.4), 'btn-cam-iso');
+          frameRover();
         }
         requestRender();
       }
@@ -1723,8 +1743,9 @@
       modeCodeBtn.onclick = () => setActiveView('code');
 
       let chaseCam = false, turntable = false;
-      let orbitTheta = 0.74, orbitPhi = 1.14, orbitDist = 5.15;
-      const orbitTarget = new THREE.Vector3(-0.38, 0.52, 0.22);
+      const initMob = isMobilePortrait();
+      let orbitTheta = 0.74, orbitPhi = 1.14, orbitDist = initMob ? 6.4 : 5.15;
+      const orbitTarget = new THREE.Vector3(initMob ? 0.0 : -0.38, initMob ? -0.32 : 0.52, initMob ? 0.0 : 0.22);
       let goalTheta = orbitTheta, goalPhi = orbitPhi, goalDist = orbitDist;
       const goalTarget = orbitTarget.clone();
 
@@ -1742,8 +1763,16 @@
       }
 
       function frameRover() {
+        const mobPort = isMobilePortrait();
         if (simMode) {
-          setCamPreset(0.95, 1.05, 16.5, new THREE.Vector3(0.0, 1.65, 5.4), 'btn-cam-iso');
+          if (mobPort) {
+            setCamPreset(0.95, 1.08, 24.5, new THREE.Vector3(0.0, 0.35, 4.0), 'btn-cam-iso');
+          } else {
+            setCamPreset(0.95, 1.05, 16.5, new THREE.Vector3(0.0, 1.65, 5.4), 'btn-cam-iso');
+          }
+        } else if (mobPort) {
+          const sheetOpen = !drawerLeft.classList.contains('collapsed');
+          setCamPreset(0.74, 1.14, sheetOpen ? 6.4 : 5.6, rover.position.clone().add(new THREE.Vector3(0.0, sheetOpen ? -0.32 : 0.45, 0.0)), 'btn-cam-iso');
         } else {
           setCamPreset(0.74, 1.14, 5.15, rover.position.clone().add(new THREE.Vector3(-0.38, 0.52, 0.22)), 'btn-cam-iso');
         }
@@ -1751,13 +1780,13 @@
 
       document.getElementById('btn-cam-iso').onclick = frameRover;
       document.getElementById('btn-cam-front').onclick = () =>
-        setCamPreset(0, 1.32, 3.8, rover.position.clone().add(new THREE.Vector3(0, 0.64, 0)), 'btn-cam-front');
+        setCamPreset(0, 1.32, isMobilePortrait() ? 4.8 : 3.8, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.12 : 0.64, 0)), 'btn-cam-front');
       document.getElementById('btn-cam-side').onclick = () =>
-        setCamPreset(Math.PI / 2, 1.38, 4.0, rover.position.clone().add(new THREE.Vector3(0, 0.60, 0)), 'btn-cam-side');
+        setCamPreset(Math.PI / 2, 1.38, isMobilePortrait() ? 5.0 : 4.0, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.10 : 0.60, 0)), 'btn-cam-side');
       document.getElementById('btn-cam-top').onclick = () =>
-        setCamPreset(0, 0.05, 4.9, rover.position.clone().add(new THREE.Vector3(0, 0.5, 0)), 'btn-cam-top');
+        setCamPreset(0, 0.05, isMobilePortrait() ? 5.9 : 4.9, rover.position.clone().add(new THREE.Vector3(0, 0.5, 0)), 'btn-cam-top');
       document.getElementById('btn-cam-back').onclick = () =>
-        setCamPreset(Math.PI, 1.28, 3.9, rover.position.clone().add(new THREE.Vector3(0, 0.64, 0)), 'btn-cam-back');
+        setCamPreset(Math.PI, 1.28, isMobilePortrait() ? 4.9 : 3.9, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.12 : 0.64, 0)), 'btn-cam-back');
       document.getElementById('btn-follow-cam').onclick = function () {
         chaseCam = !chaseCam;
         ['btn-cam-iso','btn-cam-front','btn-cam-side','btn-cam-top','btn-cam-back'].forEach((id) => {
@@ -1850,10 +1879,10 @@
 
       const humanGoal = new THREE.Vector3(0, 0, 5.2);
       let hasWaypoint = false;
-      renderer.domElement.addEventListener('dblclick', (e) => {
+      function placeHumanWaypoint(clientX, clientY) {
         if (!simMode) return;
-        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouseNDC, camera);
         const hits = raycaster.intersectObject(floor);
         if (hits.length > 0) {
@@ -1864,14 +1893,108 @@
           humanGoal.set(hits[0].point.x, 0, hits[0].point.z);
           hasWaypoint = true;
         }
+      }
+      renderer.domElement.addEventListener('dblclick', (e) => {
+        placeHumanWaypoint(e.clientX, e.clientY);
       });
+
+      // Unified Mobile Touch Controls: 1-finger orbit, 2-finger pinch zoom & pan, tap BOM select, double-tap waypoint
+      let touchMode = 0; // 0=none, 1=orbit, 2=pinch-pan
+      let tStartX = 0, tStartY = 0, tPrevX = 0, tPrevY = 0, tMoved = 0, tStartT = 0, lastTapT = 0;
+      let pinchDistPrev = 0, pinchMidPrevX = 0, pinchMidPrevY = 0;
+      renderer.domElement.addEventListener('touchstart', (e) => {
+        hoverTip.style.opacity = '0';
+        const ts = e.touches;
+        if (ts.length === 1) {
+          touchMode = 1;
+          tStartX = tPrevX = ts[0].clientX;
+          tStartY = tPrevY = ts[0].clientY;
+          tMoved = 0;
+          tStartT = performance.now();
+          e.preventDefault();
+          requestRender();
+        } else if (ts.length === 2) {
+          touchMode = 2;
+          tMoved = 999;
+          const dx = ts[1].clientX - ts[0].clientX;
+          const dy = ts[1].clientY - ts[0].clientY;
+          pinchDistPrev = Math.hypot(dx, dy);
+          pinchMidPrevX = (ts[0].clientX + ts[1].clientX) * 0.5;
+          pinchMidPrevY = (ts[0].clientY + ts[1].clientY) * 0.5;
+          e.preventDefault();
+          requestRender();
+        }
+      }, { passive: false });
+      renderer.domElement.addEventListener('touchmove', (e) => {
+        const ts = e.touches;
+        if (touchMode === 1 && ts.length === 1) {
+          const cx = ts[0].clientX, cy = ts[0].clientY;
+          const dx = cx - tPrevX, dy = cy - tPrevY;
+          tPrevX = cx; tPrevY = cy;
+          tMoved += Math.hypot(dx, dy);
+          chaseCam = false; turntable = false;
+          document.getElementById('btn-follow-cam').classList.remove('active');
+          document.getElementById('btn-turntable').classList.remove('active');
+          goalTheta -= dx * 0.0085;
+          goalPhi = Math.max(0.08, Math.min(1.48, goalPhi + dy * 0.0085));
+          e.preventDefault();
+          requestRender();
+        } else if (ts.length >= 2) {
+          touchMode = 2;
+          const dx = ts[1].clientX - ts[0].clientX;
+          const dy = ts[1].clientY - ts[0].clientY;
+          const dist = Math.hypot(dx, dy);
+          const midX = (ts[0].clientX + ts[1].clientX) * 0.5;
+          const midY = (ts[0].clientY + ts[1].clientY) * 0.5;
+          if (pinchDistPrev > 0) {
+            goalDist = Math.max(1.8, Math.min(24, goalDist - (dist - pinchDistPrev) * 0.018));
+            goalTarget.x -= (midX - pinchMidPrevX) * 0.006;
+            goalTarget.z -= (midY - pinchMidPrevY) * 0.006;
+          }
+          pinchDistPrev = dist;
+          pinchMidPrevX = midX;
+          pinchMidPrevY = midY;
+          e.preventDefault();
+          requestRender();
+        }
+      }, { passive: false });
+      renderer.domElement.addEventListener('touchend', (e) => {
+        if (touchMode === 1 && e.touches.length === 0 && tMoved < 12 && (performance.now() - tStartT) < 350) {
+          const nowT = performance.now();
+          if (simMode && (nowT - lastTapT) < 340) {
+            placeHumanWaypoint(tStartX, tStartY);
+            lastTapT = 0;
+          } else {
+            lastTapT = nowT;
+            if (!simMode) {
+              mouseNDC.x = (tStartX / window.innerWidth) * 2 - 1;
+              mouseNDC.y = -(tStartY / window.innerHeight) * 2 + 1;
+              raycaster.setFromCamera(mouseNDC, camera);
+              const hits = raycaster.intersectObjects(pickables, false);
+              if (hits.length > 0 && hits[0].object.userData.bomId) {
+                selectBomPart(hits[0].object.userData.bomId);
+              }
+            }
+          }
+        }
+        if (e.touches.length === 0) {
+          touchMode = 0;
+          pinchDistPrev = 0;
+        }
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchcancel', () => {
+        touchMode = 0;
+        pinchDistPrev = 0;
+      }, { passive: true });
 
       // UI Drawers & Controls
       document.getElementById('btn-close-left').onclick = () => {
         drawerLeft.classList.add('collapsed'); openLeftBtn.classList.add('visible');
+        if (isMobilePortrait()) frameRover();
       };
       openLeftBtn.onclick = () => {
         drawerLeft.classList.remove('collapsed'); openLeftBtn.classList.remove('visible');
+        if (isMobilePortrait()) frameRover();
       };
 
       function toggleZen(force) {
@@ -1973,10 +2096,11 @@
         requestRender();
       };
 
-      // Physical Snell's Law Convex-Bezel Optical Refraction Filters (Chromium WebKit progressive enhancement)
+      // Physical Snell's Law Convex-Bezel Optical Refraction Filters (Desktop Chromium enhancement; mobile uses fast native GPU blur)
       (function initLiquidGlassOptics() {
+        const isTouchMobile = window.innerWidth <= 767 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         const defs = document.getElementById('lg-defs');
-        if (!defs || !window.CSS || !CSS.supports('backdrop-filter', 'url(#lg-test) blur(6px)')) return;
+        if (isTouchMobile || !defs || !window.CSS || !CSS.supports('backdrop-filter', 'url(#lg-test) blur(6px)')) return;
         const mapCanvas = document.createElement('canvas');
         const mapCtx = mapCanvas.getContext('2d');
         const svgNS = 'http://www.w3.org/2000/svg';
@@ -2709,7 +2833,7 @@
           Math.abs(goalDist - orbitDist) > 0.00025 ||
           orbitTarget.distanceToSquared(goalTarget) > 0.000002;
 
-        if (!simMode && !dragging && !turntable && !camMoving && !sceneDirty) {
+        if (!simMode && !dragging && !touchMode && !turntable && !camMoving && !sceneDirty) {
           return; // 0% idle GPU & CPU usage in static Inspect CAD view!
         }
 
@@ -2911,10 +3035,17 @@
         };
       })();
 
+      let lastMobPort = initMob;
       window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.fov = computeResponsiveFov();
+        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        const nowMobPort = isMobilePortrait();
+        if (nowMobPort !== lastMobPort) {
+          lastMobPort = nowMobPort;
+          frameRover();
+        }
         requestRender();
       });
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SANOBOT — Pi 4B Vision Rover CAD Studio &amp; Simulation</title>
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3C/svg%3E" />
@@ -192,14 +192,18 @@
       line-height: 1.45;
       overflow: hidden;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
     }
     body.theme-switching *, body.theme-switching *::before, body.theme-switching *::after {
       transition: none !important;
     }
 
-    #viewport { position: fixed; inset: 0; z-index: 1; cursor: grab; }
+    #viewport { position: fixed; inset: 0; z-index: 1; cursor: grab; touch-action: none; }
+    #viewport canvas { touch-action: none; display: block; }
     #viewport:active { cursor: grabbing; }
 
     button, input { font-family: inherit; color: inherit; }
@@ -250,7 +254,9 @@
       pointer-events: none;
       z-index: 1;
     }
-    .glass-chrome:hover::after { opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .glass-chrome:hover::after { opacity: 1; }
+    }
     .glass-chrome > *, .drawer-left > *, .drawer-right > * { position: relative; z-index: 2; }
 
     /* Top Header — frameless editorial masthead + Liquid Glass capsule navigation */
@@ -376,8 +382,6 @@
       gap: 4px;
       white-space: nowrap;
     }
-    .actions-bar:hover .actions-items,
-    .actions-bar:focus-within .actions-items,
     .actions-bar.is-open .actions-items {
       grid-template-columns: 1fr;
       opacity: 1;
@@ -397,10 +401,21 @@
       overflow: hidden;
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
     }
-    .actions-orb-btn:hover,
     .actions-bar.is-open .actions-orb-btn {
       transform: scale(1.05);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 0 0 1.5px rgba(59, 130, 246, 0.45), 0 3px 10px rgba(0, 0, 0, 0.24);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .actions-bar:hover .actions-items,
+      .actions-bar:focus-within .actions-items {
+        grid-template-columns: 1fr;
+        opacity: 1;
+        margin-right: 4px;
+      }
+      .actions-orb-btn:hover {
+        transform: scale(1.05);
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 0 0 1.5px rgba(59, 130, 246, 0.45), 0 3px 10px rgba(0, 0, 0, 0.24);
+      }
     }
     .grok-face {
       display: inline-flex;
@@ -1072,20 +1087,223 @@
       overflow-y: auto;
     }
 
+    .mode-switch::-webkit-scrollbar,
+    .cam-dock::-webkit-scrollbar { display: none; }
+    .mode-switch, .cam-dock { scrollbar-width: none; }
+    .seg-btn { white-space: nowrap; flex-shrink: 0; }
+    .doc-table-wrap { -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+
     @media (max-width: 1380px) {
       .brand-title { font-size: 28px; }
       .seg-btn { padding: 7px 10px; font-size: 11.5px; gap: 5px; }
       .actions-bar .btn { padding: 7px 10px; font-size: 11.5px; }
     }
+
+    /* Tablet Breakpoint (768px - 1080px) */
     @media (max-width: 1080px) {
-      .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-      .brand-sub { display: none; }
-      .cam-dock { max-width: calc(100vw - 24px); overflow-x: auto; }
-      .doc-stage { top: 0; padding: 132px 16px 48px; }
-      .doc-kpi-row, .doc-grid-2, .doc-grid-3, .doc-gallery, .eq-grid { grid-template-columns: 1fr; }
+      .topbar {
+        top: max(12px, env(safe-area-inset-top));
+        left: max(14px, env(safe-area-inset-left));
+        right: max(14px, env(safe-area-inset-right));
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand actions" "tabs tabs";
+        gap: 10px;
+      }
+      .topbar::before { height: 128px; }
+      .brand-bar { grid-area: brand; min-width: 0; }
+      .actions-slot { grid-area: actions; flex-shrink: 0; }
+      .mode-switch {
+        grid-area: tabs;
+        justify-self: center;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+      }
+      .drawer-left { top: calc(136px + env(safe-area-inset-top)); max-height: calc(100dvh - 208px); width: 276px; }
+      .drawer-right { top: calc(136px + env(safe-area-inset-top)); max-height: calc(100dvh - 208px); width: 296px; }
+      .drawer-toggle { top: calc(136px + env(safe-area-inset-top)); }
+      .cam-dock { max-width: calc(100vw - 24px); overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+      .doc-stage { top: 0; padding: calc(134px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+      .doc-grid-2, .doc-grid-3, .doc-gallery, .eq-grid { grid-template-columns: 1fr; }
+      .doc-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .code-workspace { grid-template-columns: 1fr; }
       .code-rail { border-right: none; border-bottom: 1px solid var(--hairline); padding: 14px 0; }
       .code-viewer { padding: 16px 0 0; }
+    }
+
+    /* Mobile Portrait & Compact Phones (<= 767px) — Bottom Sheet Architecture */
+    @media (max-width: 767px) {
+      .topbar {
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        gap: 8px;
+      }
+      .topbar::before { height: calc(116px + env(safe-area-inset-top)); }
+      .brand-title { font-size: 25px; line-height: 0.96; }
+      .brand-sub { display: block; font-size: 11px; margin-top: 2px; }
+      .mode-switch {
+        width: fit-content;
+        max-width: 100%;
+        min-width: 0;
+        justify-self: center;
+        padding: 3px;
+        min-height: 44px;
+        gap: 2px;
+      }
+      .seg-btn {
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+        gap: 5px;
+      }
+
+      /* Mobile Orb Dropdown Popover (drops cleanly below row-2 pill bar) */
+      .actions-slot { position: relative; z-index: 70; }
+      .actions-bar { overflow: visible; padding: 2px; min-height: 48px; }
+      .actions-orb-btn { width: 44px; height: 44px; min-width: 44px; }
+      .actions-items {
+        position: absolute;
+        top: calc(100% + 62px);
+        right: 0;
+        display: none;
+        margin-right: 0 !important;
+        opacity: 1;
+        z-index: 80;
+        min-width: 176px;
+        padding: 6px;
+        border-radius: 18px;
+        background: rgba(252, 252, 250, 0.90);
+        backdrop-filter: blur(22px) saturate(210%) brightness(var(--glass-bright));
+        -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(var(--glass-bright));
+        box-shadow: var(--glass-shadow-sheet);
+        border: 1px solid var(--hairline-strong);
+      }
+      body.dark-studio .actions-items {
+        background: rgba(26, 28, 34, 0.92);
+      }
+      .actions-bar.is-open .actions-items { display: block; }
+      .actions-items-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: 100%;
+      }
+      .actions-items .btn {
+        width: 100%;
+        justify-content: flex-start;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 12px;
+      }
+
+      /* Mobile Bottom Sheets (Top half stays crystal-clear for 3D rover & human) */
+      .drawer-left, .drawer-right {
+        top: auto !important;
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        width: auto;
+        max-height: 39dvh;
+        border-radius: 20px;
+      }
+      .drawer-left.collapsed { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
+      .drawer-right.hidden { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
+      .drawer-header { padding: 9px 14px 8px; }
+      .drawer-header h2 { font-size: 16.5px; }
+      .drawer-body { padding: 8px 13px 12px; gap: 9px; -webkit-overflow-scrolling: touch; }
+      .pip-wrap { height: 142px; }
+
+      /* Thumb-zone reopen toggle cleanly anchored above bottom dock (hidden in Simulate/Doc modes) */
+      .drawer-toggle {
+        top: auto;
+        left: max(10px, env(safe-area-inset-left));
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+      body.sim-mode .drawer-toggle { opacity: 0 !important; pointer-events: none !important; }
+
+      .cam-dock {
+        left: 0; right: 0; margin: 0 auto; transform: none;
+        width: fit-content;
+        max-width: calc(100vw - 20px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        padding: 4px 5px;
+        gap: 2px;
+        min-height: 52px;
+      }
+      .cam-dock .btn { padding: 6px 9.5px; min-height: 44px; font-size: 11px; flex-shrink: 0; }
+      .dock-sep { margin: 0 2px; flex-shrink: 0; }
+
+      /* Mobile Docs / Build / Source Sheets */
+      .doc-stage {
+        padding: calc(122px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+      }
+      .doc-panel { gap: 14px; }
+      .doc-sheet { padding: 18px 15px; border-radius: 18px; }
+      .doc-title { font-size: clamp(24px, 6.8vw, 31px); }
+      .doc-h2 { font-size: 21px; }
+      .doc-lead { font-size: 13.5px; }
+      .doc-kpi-val { font-size: 22px; }
+      .step-item { grid-template-columns: 1fr; gap: 6px; padding: 14px 0; }
+      .step-num { font-size: 22px; }
+      .step-cmd, .prompt-pre { font-size: 11.5px; padding: 12px; }
+      .doc-table td.mono, .doc-table th { white-space: nowrap; }
+      .doc-table td:last-child { min-width: 165px; }
+      .code-scroll { max-height: 54dvh; }
+    }
+
+    /* Ultra-Compact Phones (<= 375px) */
+    @media (max-width: 375px) {
+      .brand-title { font-size: 22px; }
+      .seg-btn { padding: 6px 9px; font-size: 11px; }
+      .drawer-left, .drawer-right { max-height: 38dvh; }
+      .kpi-val { font-size: 13.5px; }
+    }
+
+    /* Mobile Landscape (e.g. 844x390 rotated phones) */
+    @media (max-height: 500px) and (max-width: 960px) {
+      .topbar {
+        top: 8px; left: 10px; right: 10px;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "brand tabs actions";
+        align-items: center;
+      }
+      .topbar::before { height: 64px; }
+      .brand-title { font-size: 20px; }
+      .brand-sub { display: none; }
+      .mode-switch { min-height: 40px; width: fit-content; max-width: 100%; justify-self: center; }
+      .drawer-left, .drawer-right {
+        top: 62px !important; bottom: 56px; max-height: none; width: 256px;
+      }
+      .drawer-left { left: 10px; right: auto; }
+      .drawer-right { right: 10px; left: auto; }
+      .drawer-left.collapsed { transform: translateX(-280px); }
+      .drawer-right.hidden { transform: translateX(280px); }
+      .cam-dock { bottom: 6px; min-height: 40px; padding: 3px; }
+      .doc-stage { padding: 72px 14px 24px; }
+    }
+
+    /* Touch Device Target Ergonomics (44px+ Touch Targets + Finger-Friendly Sliders) */
+    @media (pointer: coarse), (max-width: 767px) {
+      .seg-btn { min-height: 44px; }
+      .cam-dock .btn { min-height: 44px; }
+      .actions-orb-btn { width: 44px; height: 44px; min-width: 44px; }
+      .icon-btn { width: 44px; height: 44px; }
+      .seg-group .btn { min-height: 40px; }
+      .check-grid .btn, .gesture-grid .btn, .doc-actions .btn, .code-file-btn { min-height: 44px; }
+      .bom-row { min-height: 44px; padding: 8px; }
+      .btn-mini { min-height: 40px; padding: 4px 12px; }
+      input[type="range"] { height: 6px; margin: 12px 0; }
+      input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; }
+    }
+    @media (max-height: 500px) and (max-width: 960px) {
+      .cam-dock .btn { min-height: 36px; padding: 4px 9px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
