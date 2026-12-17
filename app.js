@@ -1569,6 +1569,15 @@
           lastMoveT = performance.now();
           ensureOrbAnim();
         }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 0) {
+            mouseX = e.touches[0].clientX;
+            mouseY = e.touches[0].clientY;
+            lastMoveT = performance.now();
+            orbRectDirty = true;
+            ensureOrbAnim();
+          }
+        }, { passive: true });
         window.addEventListener('resize', () => { orbRectDirty = true; }, { passive: true });
         orbBtn.addEventListener('mouseenter', () => { blinkGrok(false); orbRectDirty = true; });
         orbBtn.addEventListener('click', () => { blinkGrok(true); });
@@ -1672,6 +1681,57 @@
         return window.innerWidth <= 767 && window.innerHeight > window.innerWidth;
       }
 
+      function updateMobileCameraOffset() {
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        camera.fov = computeResponsiveFov();
+        camera.aspect = w / h;
+        if (isMobilePortrait()) {
+          const isDoc = (activeView === 'docs' || activeView === 'build' || activeView === 'code');
+          const topEl = document.querySelector('.topbar');
+          const dockEl = document.querySelector('.cam-dock');
+          const topRect = topEl ? topEl.getBoundingClientRect() : null;
+          const topBottom = (topRect && topRect.bottom > 0) ? (topRect.bottom + 8) : 126;
+          const dockRect = dockEl ? dockEl.getBoundingClientRect() : null;
+          const dockTop = (dockRect && dockRect.top > 0) ? dockRect.top : (h - 56);
+          let clearBottom = Math.max(topBottom + 140, dockTop - 10);
+          if (!isDoc) {
+            const sheetEl = simMode ? drawerRight : drawerLeft;
+            const sheetCollapsed = simMode
+              ? drawerRight.classList.contains('hidden')
+              : drawerLeft.classList.contains('collapsed');
+            if (!sheetCollapsed && sheetEl) {
+              const sheetH = Math.max(180, sheetEl.offsetHeight || Math.round(h * 0.36));
+              const sheetBottomBase = Math.min(h - 64, dockTop - 8);
+              clearBottom = Math.max(topBottom + 130, sheetBottomBase - sheetH - 8);
+            }
+          }
+          const desiredCenterY = Math.max(topBottom + 60, (topBottom + clearBottom) * 0.50);
+          const offsetY = Math.round(Math.max(0, Math.min(h * 0.25, (h * 0.50) - desiredCenterY)));
+          camera.setViewOffset(w, h, 0, offsetY, w, h);
+        } else {
+          camera.clearViewOffset();
+        }
+        requestRender();
+      }
+
+      document.querySelectorAll('.sheet-tab-btn[data-sheet-target][data-sheet-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          const drawer = document.getElementById(tabBtn.dataset.sheetTarget);
+          const tab = tabBtn.dataset.sheetTab;
+          if (!drawer || !tab) return;
+          drawer.dataset.mobTab = tab;
+          drawer.querySelectorAll('.sheet-tab-btn').forEach((b) => {
+            const on = (b === tabBtn);
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          const body = drawer.querySelector('.drawer-body');
+          if (body) body.scrollTop = 0;
+          updateMobileCameraOffset();
+        });
+      });
+
       function setActiveView(view) {
         activeView = view;
         const isDoc = (view === 'docs' || view === 'build' || view === 'code');
@@ -1682,7 +1742,7 @@
           const active = (k === view);
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-selected', String(active));
-          if (active && window.innerWidth <= 1080 && btn.scrollIntoView) {
+          if (active && window.innerWidth > 767 && window.innerWidth <= 1080 && btn.scrollIntoView) {
             btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
           }
         });
@@ -1716,7 +1776,7 @@
         } else {
           // Collapse left CAD drawer so BOTH human & rover have full unobstructed room!
           drawerLeft.classList.add('collapsed');
-          openLeftBtn.classList.add('visible');
+          openLeftBtn.classList.toggle('visible', !isMobilePortrait());
           chaseCam = false;
           rover.position.set(0, 0.025, 0); rover.rotation.set(0, 0, 0);
           patrolT = 0;
@@ -1726,6 +1786,8 @@
           lastTrailPos.copy(rover.position);
           frameRover();
         }
+        updateMobileCameraOffset();
+        requestAnimationFrame(updateMobileCameraOffset);
         requestRender();
       }
 
@@ -1744,8 +1806,13 @@
 
       let chaseCam = false, turntable = false;
       const initMob = isMobilePortrait();
-      let orbitTheta = 0.74, orbitPhi = 1.14, orbitDist = initMob ? 6.4 : 5.15;
-      const orbitTarget = new THREE.Vector3(initMob ? 0.0 : -0.38, initMob ? -0.32 : 0.52, initMob ? 0.0 : 0.22);
+      const initTab = !initMob && window.innerWidth >= 768 && window.innerWidth <= 1080;
+      let orbitTheta = 0.74, orbitPhi = 1.14, orbitDist = initMob ? 6.35 : (initTab ? 6.15 : 5.15);
+      const orbitTarget = new THREE.Vector3(
+        initMob ? 0.0 : (initTab ? -1.12 : -0.38),
+        initMob ? 0.22 : (initTab ? 0.42 : 0.52),
+        initMob ? 0.0 : (initTab ? 0.72 : 0.22)
+      );
       let goalTheta = orbitTheta, goalPhi = orbitPhi, goalDist = orbitDist;
       const goalTarget = orbitTarget.clone();
 
@@ -1759,20 +1826,25 @@
         ['btn-cam-iso','btn-cam-front','btn-cam-side','btn-cam-top','btn-cam-back','btn-follow-cam'].forEach((id) => {
           document.getElementById(id).classList.toggle('active', id === btnId);
         });
+        updateMobileCameraOffset();
         requestRender();
       }
 
       function frameRover() {
         const mobPort = isMobilePortrait();
+        const tabPort = !mobPort && window.innerWidth >= 768 && window.innerWidth <= 1080;
         if (simMode) {
           if (mobPort) {
-            setCamPreset(0.95, 1.08, 24.5, new THREE.Vector3(0.0, 0.35, 4.0), 'btn-cam-iso');
+            setCamPreset(0.95, 1.08, 20.5, new THREE.Vector3(0.0, 0.96, 2.75), 'btn-cam-iso');
           } else {
             setCamPreset(0.95, 1.05, 16.5, new THREE.Vector3(0.0, 1.65, 5.4), 'btn-cam-iso');
           }
         } else if (mobPort) {
           const sheetOpen = !drawerLeft.classList.contains('collapsed');
-          setCamPreset(0.74, 1.14, sheetOpen ? 6.4 : 5.6, rover.position.clone().add(new THREE.Vector3(0.0, sheetOpen ? -0.32 : 0.45, 0.0)), 'btn-cam-iso');
+          setCamPreset(0.74, 1.14, sheetOpen ? 6.35 : 5.45, rover.position.clone().add(new THREE.Vector3(0.0, 0.22, 0.0)), 'btn-cam-iso');
+        } else if (tabPort) {
+          const sheetOpen = !drawerLeft.classList.contains('collapsed');
+          setCamPreset(0.74, 1.14, sheetOpen ? 6.15 : 5.25, rover.position.clone().add(new THREE.Vector3(sheetOpen ? -1.12 : -0.15, 0.42, sheetOpen ? 0.72 : 0.10)), 'btn-cam-iso');
         } else {
           setCamPreset(0.74, 1.14, 5.15, rover.position.clone().add(new THREE.Vector3(-0.38, 0.52, 0.22)), 'btn-cam-iso');
         }
@@ -1780,13 +1852,13 @@
 
       document.getElementById('btn-cam-iso').onclick = frameRover;
       document.getElementById('btn-cam-front').onclick = () =>
-        setCamPreset(0, 1.32, isMobilePortrait() ? 4.8 : 3.8, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.12 : 0.64, 0)), 'btn-cam-front');
+        setCamPreset(0, 1.32, isMobilePortrait() ? 4.75 : 3.8, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.22 : 0.64, 0)), 'btn-cam-front');
       document.getElementById('btn-cam-side').onclick = () =>
-        setCamPreset(Math.PI / 2, 1.38, isMobilePortrait() ? 5.0 : 4.0, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.10 : 0.60, 0)), 'btn-cam-side');
+        setCamPreset(Math.PI / 2, 1.38, isMobilePortrait() ? 4.95 : 4.0, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.22 : 0.60, 0)), 'btn-cam-side');
       document.getElementById('btn-cam-top').onclick = () =>
-        setCamPreset(0, 0.05, isMobilePortrait() ? 5.9 : 4.9, rover.position.clone().add(new THREE.Vector3(0, 0.5, 0)), 'btn-cam-top');
+        setCamPreset(0, 0.05, isMobilePortrait() ? 5.75 : 4.9, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.14 : 0.5, 0)), 'btn-cam-top');
       document.getElementById('btn-cam-back').onclick = () =>
-        setCamPreset(Math.PI, 1.28, isMobilePortrait() ? 4.9 : 3.9, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.12 : 0.64, 0)), 'btn-cam-back');
+        setCamPreset(Math.PI, 1.28, isMobilePortrait() ? 4.85 : 3.9, rover.position.clone().add(new THREE.Vector3(0, isMobilePortrait() ? 0.22 : 0.64, 0)), 'btn-cam-back');
       document.getElementById('btn-follow-cam').onclick = function () {
         chaseCam = !chaseCam;
         ['btn-cam-iso','btn-cam-front','btn-cam-side','btn-cam-top','btn-cam-back'].forEach((id) => {
@@ -1958,6 +2030,7 @@
           requestRender();
         }
       }, { passive: false });
+      let touchTipTimer = 0;
       renderer.domElement.addEventListener('touchend', (e) => {
         if (touchMode === 1 && e.touches.length === 0 && tMoved < 12 && (performance.now() - tStartT) < 350) {
           const nowT = performance.now();
@@ -1973,6 +2046,19 @@
               const hits = raycaster.intersectObjects(pickables, false);
               if (hits.length > 0 && hits[0].object.userData.bomId) {
                 selectBomPart(hits[0].object.userData.bomId);
+                clearTimeout(touchTipTimer);
+                if (selectedBomId) {
+                  const selPart = bomParts.find((p) => p.id === selectedBomId);
+                  if (selPart) {
+                    hoverTip.textContent = `${selPart.name} — ${selPart.mass}`;
+                    hoverTip.style.left = `${Math.max(12, Math.min(window.innerWidth - 210, tStartX - 70))}px`;
+                    hoverTip.style.top = `${Math.max(134, tStartY - 42)}px`;
+                    hoverTip.style.opacity = '1';
+                    touchTipTimer = setTimeout(() => { hoverTip.style.opacity = '0'; }, 2400);
+                  }
+                } else {
+                  hoverTip.style.opacity = '0';
+                }
               }
             }
           }
@@ -1991,10 +2077,12 @@
       document.getElementById('btn-close-left').onclick = () => {
         drawerLeft.classList.add('collapsed'); openLeftBtn.classList.add('visible');
         if (isMobilePortrait()) frameRover();
+        else updateMobileCameraOffset();
       };
       openLeftBtn.onclick = () => {
         drawerLeft.classList.remove('collapsed'); openLeftBtn.classList.remove('visible');
         if (isMobilePortrait()) frameRover();
+        else updateMobileCameraOffset();
       };
 
       function toggleZen(force) {
@@ -2890,7 +2978,11 @@
         function renderFile(file) {
           activeFile = file;
           rail.querySelectorAll('.code-file-btn').forEach((btn) => {
-            btn.classList.toggle('active', btn.dataset.path === file.path);
+            const on = (btn.dataset.path === file.path);
+            btn.classList.toggle('active', on);
+            if (on && window.innerWidth <= 767 && !panelCode.hidden && btn.scrollIntoView) {
+              btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
           });
           pathEl.textContent = file.path;
           summaryEl.textContent = file.summary;
@@ -3037,8 +3129,7 @@
 
       let lastMobPort = initMob;
       window.addEventListener('resize', () => {
-        camera.fov = computeResponsiveFov();
-        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        updateMobileCameraOffset();
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
         const nowMobPort = isMobilePortrait();
@@ -3049,5 +3140,7 @@
         requestRender();
       });
 
+      updateMobileCameraOffset();
+      setTimeout(updateMobileCameraOffset, 80);
       requestAnimationFrame(animate);
     })();

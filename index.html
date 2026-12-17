@@ -869,6 +869,16 @@
     }
     .doc-head-row > div:first-child { flex: 1 1 480px; max-width: 72ch; }
     .doc-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .doc-actions .btn:not(.btn-primary) {
+      background: var(--well-bg);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+    .doc-actions .btn:not(.btn-primary):hover { background: var(--well-hover); }
+
+    /* Mobile Drawer Sub-Tabs (Hidden on Desktop/Tablet) */
+    .sheet-tabs { display: none; }
+    .slider-pair { display: contents; }
 
     .doc-kpi-row {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1134,32 +1144,48 @@
       .code-viewer { padding: 16px 0 0; }
     }
 
-    /* Mobile Portrait & Compact Phones (<= 767px) — Bottom Sheet Architecture */
+    /* Mobile Portrait & Compact Phones (<= 767px) — Organized Bottom Sheet & 5-Up Tab Architecture */
     @media (max-width: 767px) {
       .topbar {
-        top: max(10px, env(safe-area-inset-top));
+        top: max(8px, env(safe-area-inset-top));
         left: max(10px, env(safe-area-inset-left));
         right: max(10px, env(safe-area-inset-right));
-        gap: 8px;
+        gap: 7px;
       }
-      .topbar::before { height: calc(116px + env(safe-area-inset-top)); }
-      .brand-title { font-size: 25px; line-height: 0.96; }
-      .brand-sub { display: block; font-size: 11px; margin-top: 2px; }
+      .topbar::before { height: calc(126px + env(safe-area-inset-top)); }
+      .brand-title { font-size: 24px; line-height: 0.96; }
+      .brand-sub { display: block; font-size: 10.5px; margin-top: 2px; }
+
+      /* Full 5-Tab Pill Grid so no tab label ever clips mid-word */
       .mode-switch {
-        width: fit-content;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        width: 100%;
         max-width: 100%;
         min-width: 0;
-        justify-self: center;
+        justify-self: stretch;
         padding: 3px;
-        min-height: 44px;
+        min-height: 48px;
         gap: 2px;
+        border-radius: 22px;
+        overflow: hidden;
       }
       .seg-btn {
-        min-height: 38px;
-        padding: 6px 10px;
-        font-size: 11.5px;
-        gap: 5px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2.5px;
+        min-height: 42px;
+        padding: 5px 2px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+        border-radius: 18px;
+        min-width: 0;
+        width: 100%;
       }
+      .seg-btn svg { width: 13.5px; height: 13.5px; flex-shrink: 0; }
 
       /* Mobile Orb Dropdown Popover (drops cleanly below row-2 pill bar) */
       .actions-slot { position: relative; z-index: 70; }
@@ -1167,7 +1193,7 @@
       .actions-orb-btn { width: 44px; height: 44px; min-width: 44px; }
       .actions-items {
         position: absolute;
-        top: calc(100% + 62px);
+        top: calc(100% + 66px);
         right: 0;
         display: none;
         margin-right: 0 !important;
@@ -1176,14 +1202,14 @@
         min-width: 176px;
         padding: 6px;
         border-radius: 18px;
-        background: rgba(252, 252, 250, 0.90);
+        background: rgba(252, 252, 250, 0.92);
         backdrop-filter: blur(22px) saturate(210%) brightness(var(--glass-bright));
         -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(var(--glass-bright));
         box-shadow: var(--glass-shadow-sheet);
         border: 1px solid var(--hairline-strong);
       }
       body.dark-studio .actions-items {
-        background: rgba(26, 28, 34, 0.92);
+        background: rgba(26, 28, 34, 0.94);
       }
       .actions-bar.is-open .actions-items { display: block; }
       .actions-items-inner {
@@ -1201,68 +1227,259 @@
         border-radius: 12px;
       }
 
-      /* Mobile Bottom Sheets (Top half stays crystal-clear for 3D rover & human) */
+      /* Mobile Bottom Sheets (Keep top/middle clear for 3D scene while showing full card without clipping) */
       .drawer-left, .drawer-right {
         top: auto !important;
         left: max(10px, env(safe-area-inset-left));
         right: max(10px, env(safe-area-inset-right));
-        bottom: calc(68px + env(safe-area-inset-bottom));
+        bottom: calc(60px + env(safe-area-inset-bottom));
         width: auto;
-        max-height: 39dvh;
+        max-height: 41dvh;
         border-radius: 20px;
       }
       .drawer-left.collapsed { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
       .drawer-right.hidden { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
-      .drawer-header { padding: 9px 14px 8px; }
-      .drawer-header h2 { font-size: 16.5px; }
-      .drawer-body { padding: 8px 13px 12px; gap: 9px; -webkit-overflow-scrolling: touch; }
-      .pip-wrap { height: 142px; }
+      .drawer-header { padding: 6px 13px 5px; }
+      .drawer-header h2 { font-size: 16px; }
+      #btn-close-left svg { transform: rotate(-90deg); }
+      #btn-open-left svg { transform: rotate(-90deg); }
 
-      /* Thumb-zone reopen toggle cleanly anchored above bottom dock (hidden in Simulate/Doc modes) */
+      /* Mobile Sheet Segmented Sub-Tabs */
+      .sheet-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        margin: 4px 12px 1px;
+        padding: 2.5px;
+        border-radius: 999px;
+        background: var(--well-bg);
+        border: 1px solid var(--hairline);
+        flex-shrink: 0;
+      }
+      .sheet-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 999px;
+        min-height: 40px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .sheet-tab-btn.active {
+        background: var(--chip-active-bg);
+        color: var(--ink);
+        box-shadow: var(--chip-active-shadow);
+      }
+
+      .drawer-body { padding: 5px 12px 8px; gap: 6px; -webkit-overflow-scrolling: touch; }
+      .drawer-body .sec-label { margin-bottom: 3px; }
+      .drawer-body .seg-group { padding: 2px; }
+      .slider-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: end;
+      }
+      .slider-pair input[type="range"] { margin: 6px 0; }
+      .slider-head { font-size: 11px; }
+
+      /* Inspect Tab Visibility */
+      .drawer-left[data-mob-tab="controls"] [data-mob-pane="parts"] { display: none; }
+      .drawer-left[data-mob-tab="parts"] [data-mob-pane="controls"] { display: none; }
+      .drawer-left .bom-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 6px;
+        border-top: none;
+        padding-top: 0;
+      }
+      .drawer-left .bom-row {
+        min-height: 40px;
+        padding: 5px 8px;
+        font-size: 11px;
+        border-radius: 10px;
+        border: 1px solid var(--hairline);
+        background: var(--well-bg);
+      }
+      .drawer-left .bom-row.selected { margin: 0; padding: 5px 8px; }
+      .drawer-left .bom-mass { font-size: 10px; }
+
+      /* Simulate Tab Visibility + Neat Split Top Card */
+      .drawer-right[data-mob-tab="signs"] .drawer-body {
+        display: grid;
+        grid-template-columns: 124px minmax(0, 1fr);
+        gap: 8px 10px;
+        align-items: center;
+      }
+      .drawer-right[data-mob-tab="signs"] .pip-section {
+        grid-column: 1;
+        grid-row: 1;
+        gap: 0;
+      }
+      .drawer-right[data-mob-tab="signs"] .pip-section .sec-label { display: none; }
+      .drawer-right[data-mob-tab="signs"] .pip-wrap { height: 74px; border-radius: 11px; }
+      .drawer-right[data-mob-tab="signs"] .pip-tag { font-size: 8.5px; padding: 2px 6px; top: 5px; left: 5px; }
+      .drawer-right[data-mob-tab="signs"] .phrase-card {
+        grid-column: 2;
+        grid-row: 1;
+        border-top: none;
+        padding: 0;
+        min-width: 0;
+        gap: 3px;
+      }
+      .drawer-right[data-mob-tab="signs"] .phrase-ta { font-size: 14px; line-height: 1.25; }
+      .drawer-right[data-mob-tab="signs"] .phrase-sub { font-size: 10.5px; line-height: 1.3; }
+      .drawer-right[data-mob-tab="signs"] .sim-gestures-block {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        border-top: 1px solid var(--hairline);
+        padding-top: 5px;
+      }
+      .drawer-right[data-mob-tab="signs"] .sim-gestures-block .btn-mini { min-height: 32px; }
+      .drawer-right[data-mob-tab="signs"] .gesture-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .drawer-right[data-mob-tab="signs"] .gesture-grid .btn {
+        min-height: 40px;
+        padding: 4px 5px;
+        font-size: 11px;
+        gap: 4px;
+        justify-content: center;
+      }
+      .drawer-right[data-mob-tab="signs"] .gesture-grid .btn svg { width: 12px; height: 12px; }
+      .drawer-right[data-mob-tab="signs"] .sim-env-block,
+      .drawer-right[data-mob-tab="signs"] .telem-card { display: none; }
+
+      .drawer-right[data-mob-tab="telem"] .phrase-card,
+      .drawer-right[data-mob-tab="telem"] .sim-gestures-block { display: none; }
+      .drawer-right[data-mob-tab="telem"] .pip-wrap { height: 118px; }
+
+      /* Thumb-zone reopen toggle cleanly anchored above bottom dock (strictly hidden in Simulate/Doc modes) */
       .drawer-toggle {
         top: auto;
         left: max(10px, env(safe-area-inset-left));
-        bottom: calc(68px + env(safe-area-inset-bottom));
+        bottom: calc(64px + env(safe-area-inset-bottom));
         min-height: 44px;
         padding: 8px 14px;
       }
-      body.sim-mode .drawer-toggle { opacity: 0 !important; pointer-events: none !important; }
+      body.sim-mode .drawer-toggle,
+      body.doc-mode .drawer-toggle { display: none !important; opacity: 0 !important; pointer-events: none !important; }
 
       .cam-dock {
         left: 0; right: 0; margin: 0 auto; transform: none;
         width: fit-content;
-        max-width: calc(100vw - 20px);
-        bottom: max(10px, env(safe-area-inset-bottom));
-        padding: 4px 5px;
-        gap: 2px;
-        min-height: 52px;
+        max-width: calc(100vw - 14px);
+        bottom: max(7px, env(safe-area-inset-bottom));
+        padding: 3px 4px;
+        gap: 1px;
+        min-height: 46px;
       }
-      .cam-dock .btn { padding: 6px 9.5px; min-height: 44px; font-size: 11px; flex-shrink: 0; }
-      .dock-sep { margin: 0 2px; flex-shrink: 0; }
+      .cam-dock .btn { padding: 4px 5.2px; min-height: 40px; font-size: 10px; gap: 2.5px; flex-shrink: 0; }
+      .cam-dock .btn svg { width: 12px; height: 12px; }
+      .dock-sep { margin: 0 1px; height: 15px; flex-shrink: 0; }
 
       /* Mobile Docs / Build / Source Sheets */
       .doc-stage {
-        padding: calc(122px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+        padding: calc(128px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
       }
       .doc-panel { gap: 14px; }
-      .doc-sheet { padding: 18px 15px; border-radius: 18px; }
-      .doc-title { font-size: clamp(24px, 6.8vw, 31px); }
-      .doc-h2 { font-size: 21px; }
-      .doc-lead { font-size: 13.5px; }
+      .doc-sheet { padding: 17px 14px; border-radius: 18px; overflow: hidden; }
+      .doc-title { font-size: clamp(23px, 6.6vw, 30px); }
+      .doc-h2 { font-size: 20.5px; }
+      .doc-lead { font-size: 13.5px; margin-top: 8px; }
       .doc-kpi-val { font-size: 22px; }
-      .step-item { grid-template-columns: 1fr; gap: 6px; padding: 14px 0; }
+      .step-item { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; }
+      .step-item > div { min-width: 0; }
       .step-num { font-size: 22px; }
-      .step-cmd, .prompt-pre { font-size: 11.5px; padding: 12px; }
-      .doc-table td.mono, .doc-table th { white-space: nowrap; }
-      .doc-table td:last-child { min-width: 165px; }
-      .code-scroll { max-height: 54dvh; }
+      .step-cmd, .prompt-pre { font-size: 11.5px; padding: 12px; max-width: 100%; }
+      .doc-table th, .doc-table td { padding: 8px 7px; font-size: 11.5px; }
+
+      /* Stacked Responsive Spec Cards for Wide Tables (<= 640px) — block layout keeps <code> inline! */
+      .doc-table-cards thead { display: none; }
+      .doc-table-cards tbody { display: flex; flex-direction: column; }
+      .doc-table-cards tr {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .doc-table-cards tr:last-child { border-bottom: none; padding-bottom: 2px; }
+      .doc-table-cards td {
+        display: block;
+        position: relative;
+        padding: 0 0 0 112px;
+        min-height: 19px;
+        border-bottom: none;
+        font-size: 12px;
+        line-height: 1.44;
+        word-break: break-word;
+      }
+      .doc-table-cards td:first-child {
+        padding-left: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+      .doc-table-cards td:first-child::before { display: none; }
+      .doc-table-cards td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        top: 1px;
+        width: 102px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+
+      /* Mobile Horizontal Code File Strip above Viewer */
+      .code-sheet { padding: 17px 14px; }
+      .code-workspace { margin-top: 12px; min-height: 0; }
+      .code-rail {
+        flex-direction: row;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        gap: 14px;
+        padding: 10px 0 12px;
+        scrollbar-width: none;
+      }
+      .code-rail::-webkit-scrollbar { display: none; }
+      .code-rail > div { flex-shrink: 0; }
+      .code-group-label { padding: 0 2px 5px; font-size: 9.5px; }
+      .code-file-list { flex-direction: row; gap: 6px; }
+      .code-file-btn {
+        width: auto;
+        min-width: max-content;
+        padding: 7px 11px;
+        border: 1px solid var(--hairline);
+        background: var(--well-bg);
+      }
+      .code-file-btn.active { background: var(--chip-active-bg); border-color: var(--hairline-strong); }
+      .code-viewer { padding: 12px 0 0; }
+      .code-scroll { max-height: 46dvh; }
+      .prompt-pre { max-height: 46dvh; }
     }
 
-    /* Ultra-Compact Phones (<= 375px) */
-    @media (max-width: 375px) {
-      .brand-title { font-size: 22px; }
-      .seg-btn { padding: 6px 9px; font-size: 11px; }
-      .drawer-left, .drawer-right { max-height: 38dvh; }
+    /* Ultra-Compact Phones (<= 380px) */
+    @media (max-width: 380px) {
+      .brand-title { font-size: 21px; }
+      .seg-btn { font-size: 9.2px; padding: 4px 1px; gap: 2px; }
+      .seg-btn svg { width: 12.5px; height: 12.5px; }
+      .drawer-left, .drawer-right { max-height: 41dvh; }
+      .drawer-right[data-mob-tab="signs"] .drawer-body { grid-template-columns: 110px minmax(0, 1fr); }
+      .drawer-right[data-mob-tab="signs"] .pip-wrap { height: 70px; }
+      .drawer-right[data-mob-tab="signs"] .gesture-grid .btn { font-size: 10.5px; padding: 4px 3px; }
+      .cam-dock .btn { padding: 4px 4.2px; font-size: 9.5px; gap: 2px; }
+      .dock-sep { display: none; }
       .kpi-val { font-size: 13.5px; }
     }
 
@@ -1277,7 +1494,18 @@
       .topbar::before { height: 64px; }
       .brand-title { font-size: 20px; }
       .brand-sub { display: none; }
-      .mode-switch { min-height: 40px; width: fit-content; max-width: 100%; justify-self: center; }
+      .mode-switch {
+        display: inline-flex;
+        min-height: 40px; width: fit-content; max-width: 100%; justify-self: center;
+      }
+      .seg-btn {
+        flex-direction: row;
+        width: auto;
+        padding: 5px 9px;
+        min-height: 34px;
+        font-size: 11px;
+        gap: 5px;
+      }
       .drawer-left, .drawer-right {
         top: 62px !important; bottom: 56px; max-height: none; width: 256px;
       }
@@ -1285,22 +1513,33 @@
       .drawer-right { right: 10px; left: auto; }
       .drawer-left.collapsed { transform: translateX(-280px); }
       .drawer-right.hidden { transform: translateX(280px); }
+      .sheet-tabs { display: none; }
+      .slider-pair { display: contents; }
+      .drawer-left[data-mob-tab="controls"] [data-mob-pane="parts"],
+      .drawer-left[data-mob-tab="parts"] [data-mob-pane="controls"],
+      .drawer-right[data-mob-tab="signs"] .sim-env-block,
+      .drawer-right[data-mob-tab="signs"] .telem-card { display: block; }
+      .drawer-right[data-mob-tab="signs"] .drawer-body { display: flex; flex-direction: column; }
+      .drawer-right[data-mob-tab="signs"] .pip-section .sec-label { display: flex; }
+      .drawer-right[data-mob-tab="signs"] .pip-wrap { height: 110px; }
+      .drawer-right[data-mob-tab="signs"] .gesture-grid { grid-template-columns: 1fr 1fr; }
+      .drawer-left .bom-list { display: flex; flex-direction: column; }
       .cam-dock { bottom: 6px; min-height: 40px; padding: 3px; }
       .doc-stage { padding: 72px 14px 24px; }
     }
 
-    /* Touch Device Target Ergonomics (44px+ Touch Targets + Finger-Friendly Sliders) */
+    /* Touch Device Target Ergonomics (40px-44px+ Touch Targets + Finger-Friendly Sliders) */
     @media (pointer: coarse), (max-width: 767px) {
-      .seg-btn { min-height: 44px; }
-      .cam-dock .btn { min-height: 44px; }
+      .seg-btn { min-height: 42px; }
+      .cam-dock .btn { min-height: 42px; }
       .actions-orb-btn { width: 44px; height: 44px; min-width: 44px; }
-      .icon-btn { width: 44px; height: 44px; }
+      .icon-btn { width: 40px; height: 40px; }
       .seg-group .btn { min-height: 40px; }
-      .check-grid .btn, .gesture-grid .btn, .doc-actions .btn, .code-file-btn { min-height: 44px; }
-      .bom-row { min-height: 44px; padding: 8px; }
-      .btn-mini { min-height: 40px; padding: 4px 12px; }
-      input[type="range"] { height: 6px; margin: 12px 0; }
-      input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; }
+      .check-grid .btn, .gesture-grid .btn, .doc-actions .btn, .code-file-btn { min-height: 40px; }
+      .bom-row { min-height: 40px; }
+      .btn-mini { min-height: 40px; padding: 4px 10px; }
+      input[type="range"] { height: 6px; margin: 10px 0; }
+      input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; }
     }
     @media (max-height: 500px) and (max-width: 960px) {
       .cam-dock .btn { min-height: 36px; padding: 4px 9px; }
@@ -1376,7 +1615,7 @@
     CAD Inspector
   </button>
 
-  <aside class="drawer-left" id="drawer-left" aria-label="CAD Inspector">
+  <aside class="drawer-left" id="drawer-left" data-mob-tab="controls" aria-label="CAD Inspector">
     <div class="drawer-header">
       <div class="drawer-header-left">
         <h2>CAD Assembly</h2>
@@ -1387,8 +1626,13 @@
       </button>
     </div>
 
+    <div class="sheet-tabs" role="tablist" aria-label="Inspector Sections">
+      <button class="sheet-tab-btn active" type="button" data-sheet-target="drawer-left" data-sheet-tab="controls" aria-selected="true">Controls &amp; Overlays</button>
+      <button class="sheet-tab-btn" type="button" data-sheet-target="drawer-left" data-sheet-tab="parts" aria-selected="false">Parts &amp; Specs (8)</button>
+    </div>
+
     <div class="drawer-body">
-      <div>
+      <div data-mob-pane="controls">
         <div class="sec-label"><span>Outer Enclosure</span></div>
         <div class="seg-group">
           <button class="btn active" data-shell="solid">Solid</button>
@@ -1397,23 +1641,25 @@
         </div>
       </div>
 
-      <div class="slider-block">
-        <label class="slider-head" for="explode-slider">
-          <span>Exploded View</span>
-          <span class="mono" id="explode-val">0%</span>
-        </label>
-        <input type="range" id="explode-slider" min="0" max="100" value="0" style="--pct:0%" />
+      <div class="slider-pair" data-mob-pane="controls">
+        <div class="slider-block" data-mob-pane="controls">
+          <label class="slider-head" for="explode-slider">
+            <span>Exploded View</span>
+            <span class="mono" id="explode-val">0%</span>
+          </label>
+          <input type="range" id="explode-slider" min="0" max="100" value="0" style="--pct:0%" />
+        </div>
+
+        <div class="slider-block" data-mob-pane="controls">
+          <label class="slider-head" for="slice-slider">
+            <span>Section Cut (X-Axis)</span>
+            <span class="mono" id="slice-val">Off</span>
+          </label>
+          <input type="range" id="slice-slider" min="-100" max="100" value="100" style="--pct:100%" />
+        </div>
       </div>
 
-      <div class="slider-block">
-        <label class="slider-head" for="slice-slider">
-          <span>Section Cut (X-Axis)</span>
-          <span class="mono" id="slice-val">Off</span>
-        </label>
-        <input type="range" id="slice-slider" min="-100" max="100" value="100" style="--pct:100%" />
-      </div>
-
-      <div>
+      <div data-mob-pane="controls">
         <div class="sec-label"><span>Display Overlays</span></div>
         <div class="check-grid">
           <button class="btn active" id="btn-fov" aria-pressed="true">FOV Cone</button>
@@ -1423,7 +1669,7 @@
         </div>
       </div>
 
-      <div>
+      <div data-mob-pane="parts">
         <div class="sec-label">
           <span>Bill of Materials</span>
           <button class="btn btn-mini" id="bom-reset">Reset</button>
@@ -1431,11 +1677,11 @@
         <div class="bom-list" id="bom-list"></div>
       </div>
 
-      <div class="bom-detail" id="bom-detail">
+      <div class="bom-detail" id="bom-detail" data-mob-pane="parts">
         Click any 3D part or BOM item to inspect material, mass, and interface specs.
       </div>
 
-      <div class="kpi-grid" aria-label="CAD Assembly Specifications">
+      <div class="kpi-grid" data-mob-pane="parts" aria-label="CAD Assembly Specifications">
         <div class="kpi-tile"><span class="kpi-lbl">Footprint</span><span class="kpi-val">277 × 192 mm</span></div>
         <div class="kpi-tile"><span class="kpi-lbl">Height / Mass</span><span class="kpi-val">138.5 mm, 870 g</span></div>
         <div class="kpi-tile"><span class="kpi-lbl">Clearance</span><span class="kpi-val">23.0 mm</span></div>
@@ -1444,10 +1690,15 @@
     </div>
   </aside>
 
-  <aside class="drawer-right hidden" id="drawer-right" aria-label="Autonomous Follow Simulation">
+  <aside class="drawer-right hidden" id="drawer-right" data-mob-tab="signs" aria-label="Autonomous Follow Simulation">
     <div class="drawer-header">
       <h2>Vision Follow Control</h2>
       <span class="badge badge-blue" id="sim-badge">Tracking</span>
+    </div>
+
+    <div class="sheet-tabs" role="tablist" aria-label="Simulation Sections">
+      <button class="sheet-tab-btn active" type="button" data-sheet-target="drawer-right" data-sheet-tab="signs" aria-selected="true">Live &amp; Hand Signs</button>
+      <button class="sheet-tab-btn" type="button" data-sheet-target="drawer-right" data-sheet-tab="telem" aria-selected="false">Camera &amp; Telemetry</button>
     </div>
 
     <div class="drawer-body">
@@ -1466,7 +1717,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="sim-gestures-block">
         <div class="sec-label">
           <span>3D Human Hand Sign</span>
           <button class="btn btn-mini" id="btn-sound">Chime: Off</button>
@@ -1503,7 +1754,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="sim-env-block">
         <div class="sec-label"><span>Target &amp; Environment</span></div>
         <div class="check-grid">
           <button class="btn active" id="btn-target-patrol" aria-pressed="true">Auto Walk</button>
@@ -1628,7 +1879,7 @@
       <article class="doc-sheet">
         <h2 class="doc-h2">7 Caregiving Gestures &amp; Tamil Voice Mapping</h2>
         <div class="doc-table-wrap">
-          <table class="doc-table">
+          <table class="doc-table doc-table-cards">
             <thead>
               <tr>
                 <th>Command Key</th>
@@ -1640,53 +1891,53 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>follow</strong></td>
-                <td>Peace / Victory Sign (Two Fingers Up)</td>
-                <td>பின்தொடர்கிறேன்</td>
-                <td>Pinthodargiren</td>
-                <td>Activates caregiver tracking with curve steer (<code>100%/85%</code> PWM) &amp; <code>0.75</code> proximity halt</td>
+                <td data-label="Command"><strong>follow</strong></td>
+                <td data-label="Geometry Cue">Peace / Victory Sign (Two Fingers Up)</td>
+                <td data-label="Tamil Phrase">பின்தொடர்கிறேன்</td>
+                <td data-label="Transliteration">Pinthodargiren</td>
+                <td data-label="Behavior">Activates caregiver tracking with curve steer (<code>100%/85%</code> PWM) &amp; <code>0.75</code> proximity halt</td>
               </tr>
               <tr>
-                <td><strong>stop</strong></td>
-                <td>Closed Fist</td>
-                <td>ரோபோ நிறுத்தப்பட்டது</td>
-                <td>Robo Niruthappattadhu</td>
-                <td>Immediate motor halt, clears follow lock, speaks confirmation</td>
+                <td data-label="Command"><strong>stop</strong></td>
+                <td data-label="Geometry Cue">Closed Fist</td>
+                <td data-label="Tamil Phrase">ரோபோ நிறுத்தப்பட்டது</td>
+                <td data-label="Transliteration">Robo Niruthappattadhu</td>
+                <td data-label="Behavior">Immediate motor halt, clears follow lock, speaks confirmation</td>
               </tr>
               <tr>
-                <td><strong>food</strong></td>
-                <td>OK Sign / Pinched Fingers</td>
-                <td>எனக்கு உணவு வேண்டும்</td>
-                <td>Enakku Unavu Vendum</td>
-                <td>Halts motion and announces food request in Tamil (one-shot per hold)</td>
+                <td data-label="Command"><strong>food</strong></td>
+                <td data-label="Geometry Cue">OK Sign / Pinched Fingers</td>
+                <td data-label="Tamil Phrase">எனக்கு உணவு வேண்டும்</td>
+                <td data-label="Transliteration">Enakku Unavu Vendum</td>
+                <td data-label="Behavior">Halts motion and announces food request in Tamil (one-shot per hold)</td>
               </tr>
               <tr>
-                <td><strong>help</strong></td>
-                <td>Open Palm (5 Fingers Spread)</td>
-                <td>அவசர உதவி வேண்டும்!</td>
-                <td>Avasara Udhavi Vendum</td>
-                <td>Halts motion and triggers urgent caregiver assistance alert</td>
+                <td data-label="Command"><strong>help</strong></td>
+                <td data-label="Geometry Cue">Open Palm (5 Fingers Spread)</td>
+                <td data-label="Tamil Phrase">அவசர உதவி வேண்டும்!</td>
+                <td data-label="Transliteration">Avasara Udhavi Vendum</td>
+                <td data-label="Behavior">Halts motion and triggers urgent caregiver assistance alert</td>
               </tr>
               <tr>
-                <td><strong>yes</strong></td>
-                <td>Thumbs Up</td>
-                <td>ஆம், சரி</td>
-                <td>Aam, Sari</td>
-                <td>Affirmative Tamil voice confirmation; halts active motion safely</td>
+                <td data-label="Command"><strong>yes</strong></td>
+                <td data-label="Geometry Cue">Thumbs Up</td>
+                <td data-label="Tamil Phrase">ஆம், சரி</td>
+                <td data-label="Transliteration">Aam, Sari</td>
+                <td data-label="Behavior">Affirmative Tamil voice confirmation; halts active motion safely</td>
               </tr>
               <tr>
-                <td><strong>no</strong></td>
-                <td>Thumbs Down</td>
-                <td>இல்லை, வேண்டாம்</td>
-                <td>Illai, Vendam</td>
-                <td>Negative Tamil voice response; halts active motion safely</td>
+                <td data-label="Command"><strong>no</strong></td>
+                <td data-label="Geometry Cue">Thumbs Down</td>
+                <td data-label="Tamil Phrase">இல்லை, வேண்டாம்</td>
+                <td data-label="Transliteration">Illai, Vendam</td>
+                <td data-label="Behavior">Negative Tamil voice response; halts active motion safely</td>
               </tr>
               <tr>
-                <td><strong>restroom</strong></td>
-                <td>Pinky Finger Up</td>
-                <td>கழிவறை செல்ல வேண்டும்</td>
-                <td>Kazhivarai Sella Vendum</td>
-                <td>Restroom assistance alert for non-verbal home care; halts active motion</td>
+                <td data-label="Command"><strong>restroom</strong></td>
+                <td data-label="Geometry Cue">Pinky Finger Up</td>
+                <td data-label="Tamil Phrase">கழிவறை செல்ல வேண்டும்</td>
+                <td data-label="Transliteration">Kazhivarai Sella Vendum</td>
+                <td data-label="Behavior">Restroom assistance alert for non-verbal home care; halts active motion</td>
               </tr>
             </tbody>
           </table>
@@ -1711,15 +1962,15 @@
             </table>
           </div>
           <div class="doc-table-wrap">
-            <table class="doc-table">
+            <table class="doc-table doc-table-cards">
               <thead>
                 <tr><th>Parameter</th><th>ASL/ISL</th><th>Commercial AAC</th><th>SANOBOT Rover</th></tr>
               </thead>
               <tbody>
-                <tr><td>Vocabulary</td><td>Standardized</td><td>Fixed symbols</td><td><strong>Per-user custom / 7 signs</strong></td></tr>
-                <tr><td>Regional Language</td><td>Rare</td><td>English</td><td><strong>Tamil audio output</strong></td></tr>
-                <tr><td>Motor Requirement</td><td>High</td><td>Fine touchscreen</td><td><strong>Natural hand signs</strong></td></tr>
-                <tr><td>Estimated Cost</td><td>Free&ndash;Moderate</td><td>$5K&ndash;$12K USD</td><td><strong>Low-cost Pi 4B rig</strong></td></tr>
+                <tr><td data-label="Parameter">Vocabulary</td><td data-label="ASL / ISL">Standardized</td><td data-label="Commercial AAC">Fixed symbols</td><td data-label="SANOBOT Rover"><strong>Per-user custom / 7 signs</strong></td></tr>
+                <tr><td data-label="Parameter">Regional Language</td><td data-label="ASL / ISL">Rare</td><td data-label="Commercial AAC">English</td><td data-label="SANOBOT Rover"><strong>Tamil audio output</strong></td></tr>
+                <tr><td data-label="Parameter">Motor Requirement</td><td data-label="ASL / ISL">High</td><td data-label="Commercial AAC">Fine touchscreen</td><td data-label="SANOBOT Rover"><strong>Natural hand signs</strong></td></tr>
+                <tr><td data-label="Parameter">Estimated Cost</td><td data-label="ASL / ISL">Free&ndash;Moderate</td><td data-label="Commercial AAC">$5K&ndash;$12K USD</td><td data-label="SANOBOT Rover"><strong>Low-cost Pi 4B rig</strong></td></tr>
               </tbody>
             </table>
           </div>
@@ -1744,19 +1995,19 @@
         <h2 class="doc-h2">Hardware Build &amp; Simulation Captures</h2>
         <div class="doc-gallery">
           <figure class="doc-fig">
-            <div class="doc-fig-img-wrap"><img src="./assets/rover_enclosed.jpg" alt="Enclosed rover prototype" width="1024" height="575" loading="lazy" decoding="async" /></div>
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_enclosed.jpg" alt="Enclosed rover prototype" width="1024" height="575" loading="eager" decoding="async" /></div>
             <figcaption><strong>Outer Protective Enclosure</strong>Matte white foamboard shroud with top Zebronics webcam aperture and side wheel wells.</figcaption>
           </figure>
           <figure class="doc-fig">
-            <div class="doc-fig-img-wrap"><img src="./assets/rover_acrylic_iso.jpg" alt="3-tier acrylic chassis internals" width="1024" height="575" loading="lazy" decoding="async" /></div>
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_acrylic_iso.jpg" alt="3-tier acrylic chassis internals" width="1024" height="575" loading="eager" decoding="async" /></div>
             <figcaption><strong>3-Tier Acrylic Chassis Stack</strong>Transparent 2.8 mm decks on brass M3 standoffs housing Pi 4B, L298N, and front rocker switch.</figcaption>
           </figure>
           <figure class="doc-fig">
-            <div class="doc-fig-img-wrap"><img src="./assets/rover_side_elevation.jpg" alt="Rover side elevation profile" width="1024" height="576" loading="lazy" decoding="async" /></div>
+            <div class="doc-fig-img-wrap"><img src="./assets/rover_side_elevation.jpg" alt="Rover side elevation profile" width="1024" height="576" loading="eager" decoding="async" /></div>
             <figcaption><strong>Side Drivetrain Profile</strong>66 mm rubber wheels, 124 mm wheelbase, and verified 23.0 mm ground clearance.</figcaption>
           </figure>
           <figure class="doc-fig">
-            <div class="doc-fig-img-wrap"><img src="./assets/ros2_gazebo.png" alt="ROS 2 Gazebo room simulation" width="1600" height="928" loading="lazy" decoding="async" /></div>
+            <div class="doc-fig-img-wrap"><img src="./assets/ros2_gazebo.png" alt="ROS 2 Gazebo room simulation" width="1600" height="928" loading="eager" decoding="async" /></div>
             <figcaption><strong>ROS 2 Gazebo Validation</strong>Indoor navigation digital twin used before live differential-drive field deployment.</figcaption>
           </figure>
         </div>
@@ -1772,15 +2023,15 @@
           Complete engineering instructions to fabricate the 870 g 4WD chassis, wire the L298N H-bridge to Raspberry Pi 4B BCM GPIO, bring up headless video/motor daemons, and launch the Windows AI workstation with <code>RUN_PROJECT.bat</code>.
         </p>
         <div class="doc-table-wrap">
-          <table class="doc-table">
+          <table class="doc-table doc-table-cards">
             <thead>
               <tr><th>Subsystem</th><th>Part &amp; Specification</th><th>Qty</th><th>Mass</th><th>Role</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Compute &amp; Vision</strong></td><td>Raspberry Pi 4B + Zebronics USB Webcam</td><td class="mono">1 + 1</td><td class="mono">46 g + 82 g</td><td>Streams 640&times;480 MJPEG (:8080) &amp; runs UDP motor daemon (:5005)</td></tr>
-              <tr><td><strong>Drive Electronics</strong></td><td>L298N Dual H-Bridge + 4&times; BO Motors + 66 mm Wheels</td><td class="mono">1 + 4 + 4</td><td class="mono">26 g + 100 g + 140 g</td><td>Differential 4WD traction with 100 Hz dual-channel PWM</td></tr>
-              <tr><td><strong>Power &amp; Safety</strong></td><td>5V USB Power Bank + 18650 Battery Pack + Front Rocker Switch</td><td class="mono">1 + 1 + 1</td><td class="mono">165 g + 8 g</td><td>Galvanically separated Pi logic (5V) &amp; motor traction rail</td></tr>
-              <tr><td><strong>Structure &amp; Shell</strong></td><td>3&times; Acrylic Decks + White Shell + Brass Standoffs/Wiring</td><td class="mono">3 + 1</td><td class="mono">177 g + 68 g + 58 g</td><td>Rigid 3-tier layout (23.0 mm clearance, 166 mm track &middot; 870 g total)</td></tr>
+              <tr><td data-label="Subsystem"><strong>Compute &amp; Vision</strong></td><td data-label="Part &amp; Spec">Raspberry Pi 4B + Zebronics USB Webcam</td><td data-label="Quantity" class="mono">1 + 1</td><td data-label="Mass" class="mono">46 g + 82 g</td><td data-label="Role">Streams 640&times;480 MJPEG (:8080) &amp; runs UDP motor daemon (:5005)</td></tr>
+              <tr><td data-label="Subsystem"><strong>Drive Electronics</strong></td><td data-label="Part &amp; Spec">L298N Dual H-Bridge + 4&times; BO Motors + 66 mm Wheels</td><td data-label="Quantity" class="mono">1 + 4 + 4</td><td data-label="Mass" class="mono">26 g + 100 g + 140 g</td><td data-label="Role">Differential 4WD traction with 100 Hz dual-channel PWM</td></tr>
+              <tr><td data-label="Subsystem"><strong>Power &amp; Safety</strong></td><td data-label="Part &amp; Spec">5V USB Power Bank + 18650 Battery Pack + Front Rocker Switch</td><td data-label="Quantity" class="mono">1 + 1 + 1</td><td data-label="Mass" class="mono">165 g + 8 g</td><td data-label="Role">Galvanically separated Pi logic (5V) &amp; motor traction rail</td></tr>
+              <tr><td data-label="Subsystem"><strong>Structure &amp; Shell</strong></td><td data-label="Part &amp; Spec">3&times; Acrylic Decks + White Shell + Brass Standoffs/Wiring</td><td data-label="Quantity" class="mono">3 + 1</td><td data-label="Mass" class="mono">177 g + 68 g + 58 g</td><td data-label="Role">Rigid 3-tier layout (23.0 mm clearance, 166 mm track &middot; 870 g total)</td></tr>
             </tbody>
           </table>
         </div>
@@ -1789,18 +2040,18 @@
       <article class="doc-sheet">
         <h2 class="doc-h2">L298N &harr; Raspberry Pi 4B BCM Pinout Matrix</h2>
         <div class="doc-table-wrap">
-          <table class="doc-table">
+          <table class="doc-table doc-table-cards">
             <thead>
               <tr><th>L298N Terminal</th><th>BCM GPIO</th><th>Physical Header Pin</th><th>Signal Function</th><th>Verified Forward Polarity</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>ENA</code></td><td class="mono">GPIO 18</td><td class="mono">Pin 12</td><td>Left bank PWM (100 Hz)</td><td><code>0..100%</code> duty cycle</td></tr>
-              <tr><td><code>IN1</code></td><td class="mono">GPIO 17</td><td class="mono">Pin 11</td><td>Left bank direction A</td><td><code>HIGH (1)</code> forward</td></tr>
-              <tr><td><code>IN2</code></td><td class="mono">GPIO 27</td><td class="mono">Pin 13</td><td>Left bank direction B</td><td><code>LOW (0)</code> forward</td></tr>
-              <tr><td><code>ENB</code></td><td class="mono">GPIO 13</td><td class="mono">Pin 33</td><td>Right bank PWM (100 Hz)</td><td><code>0..100%</code> duty cycle</td></tr>
-              <tr><td><code>IN3</code></td><td class="mono">GPIO 22</td><td class="mono">Pin 15</td><td>Right bank direction A</td><td><code>HIGH (1)</code> forward</td></tr>
-              <tr><td><code>IN4</code></td><td class="mono">GPIO 23</td><td class="mono">Pin 16</td><td>Right bank direction B</td><td><code>LOW (0)</code> forward</td></tr>
-              <tr><td><code>GND</code></td><td class="mono">GND</td><td class="mono">Pin 6 / Pin 34</td><td>Common logic reference</td><td>Tied across Pi, L298N, and motor pack</td></tr>
+              <tr><td data-label="Terminal"><code>ENA</code></td><td data-label="BCM GPIO" class="mono">GPIO 18</td><td data-label="Header Pin" class="mono">Pin 12</td><td data-label="Function">Left bank PWM (100 Hz)</td><td data-label="Polarity"><code>0..100%</code> duty cycle</td></tr>
+              <tr><td data-label="Terminal"><code>IN1</code></td><td data-label="BCM GPIO" class="mono">GPIO 17</td><td data-label="Header Pin" class="mono">Pin 11</td><td data-label="Function">Left bank direction A</td><td data-label="Polarity"><code>HIGH (1)</code> forward</td></tr>
+              <tr><td data-label="Terminal"><code>IN2</code></td><td data-label="BCM GPIO" class="mono">GPIO 27</td><td data-label="Header Pin" class="mono">Pin 13</td><td data-label="Function">Left bank direction B</td><td data-label="Polarity"><code>LOW (0)</code> forward</td></tr>
+              <tr><td data-label="Terminal"><code>ENB</code></td><td data-label="BCM GPIO" class="mono">GPIO 13</td><td data-label="Header Pin" class="mono">Pin 33</td><td data-label="Function">Right bank PWM (100 Hz)</td><td data-label="Polarity"><code>0..100%</code> duty cycle</td></tr>
+              <tr><td data-label="Terminal"><code>IN3</code></td><td data-label="BCM GPIO" class="mono">GPIO 22</td><td data-label="Header Pin" class="mono">Pin 15</td><td data-label="Function">Right bank direction A</td><td data-label="Polarity"><code>HIGH (1)</code> forward</td></tr>
+              <tr><td data-label="Terminal"><code>IN4</code></td><td data-label="BCM GPIO" class="mono">GPIO 23</td><td data-label="Header Pin" class="mono">Pin 16</td><td data-label="Function">Right bank direction B</td><td data-label="Polarity"><code>LOW (0)</code> forward</td></tr>
+              <tr><td data-label="Terminal"><code>GND</code></td><td data-label="BCM GPIO" class="mono">GND</td><td data-label="Header Pin" class="mono">Pin 6 / Pin 34</td><td data-label="Function">Common logic reference</td><td data-label="Polarity">Tied across Pi, L298N, and motor pack</td></tr>
             </tbody>
           </table>
         </div>
@@ -2003,6 +2254,6 @@ Guide the user step-by-step to fabricate, wire, configure, verify, and operate t
     <defs id="lg-defs"></defs>
   </svg>
   <script src="./three.min.js"></script>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261217c"></script>
 </body>
 </html>
